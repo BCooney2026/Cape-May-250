@@ -28,13 +28,13 @@ const TZ = 'America/New_York';
 // "nothing posted yet". The bot also flags anyone with no Key West gigs for 3 weeks, and anyone
 // whose `checked` date is over 4 months old.
 const FAVORITES = [
-  { name: 'Raven', match: /\braven\b/i, checked: '2026-11-15', status: "Appears to have left Key West: off Schooner's calendar and playing the Tampa area (Dunedin) in 2026" },
+  { name: 'Raven', match: /\braven\b/i, checked: '2026-12-08', status: "Appears to have left Key West: not on Schooner's own Nov or Dec calendar, playing the Tampa area (Dunedin) in 2026. (Key West Tourist still lists her at Schooner's, which looks stale.)" },
   { name: 'Joe the Show', match: /joe\s*the\s*show/i },
   { name: 'Nick Brownell', match: /nick\s*brownw?ell/i }, // Schooner's calendar spells it Brownwell
   { name: 'Zach Lovering', match: /zach\s*lovering|tequila\s*time\s*machine/i },
   { name: 'Adam Lufkin (Luffkid)', match: /lufkin|luff\s*kid/i },
   { name: 'Dave Mininberg', match: /mininberg/i },
-  { name: 'John Bartus', match: /bartus/i, checked: '2026-11-15', status: "Plays Marathon, not Key West: Sparky's Landing every Thursday 6:30 PM (an hour up US-1)" },
+  { name: 'John Bartus', match: /bartus/i, checked: '2026-12-08', status: "Plays Marathon, not Key West: Sparky's Landing every Thursday 6:30 PM (an hour up US-1)" },
   { name: 'Tony Baltimore', match: /tony\s*baltimore/i },
 ];
 const ISLAND_TOP = [
@@ -44,10 +44,10 @@ const ISLAND_TOP = [
 ];
 const CHASE = [
   { name: 'Scott Kirby', match: /scott\s*kirby/i },
-  { name: 'Joal Rush', match: /jo[ae]l\s*rush/i, checked: '2026-11-15', status: 'Visits Key West a week at a time now (last there late Oct 2026); a bonus if he shows up' },
+  { name: 'Joal Rush', match: /jo[ae]l\s*rush/i, checked: '2026-12-08', status: 'Visits Key West a week at a time now (last there late Oct 2026); a bonus if he shows up' },
   { name: 'Drew Bear', match: /drew\s*bear|andrew\s*gordon/i },
 ];
-for (const f of [...FAVORITES, ...ISLAND_TOP, ...CHASE]) f.checked = f.checked || '2026-11-15'; // all verified Nov 15, 2026
+for (const f of [...FAVORITES, ...ISLAND_TOP, ...CHASE]) f.checked = f.checked || '2026-12-08'; // all 14 re-verified Dec 8, 2026
 const NAMED = [...FAVORITES, ...ISLAND_TOP, ...CHASE];
 // Plug-in calendar feeds. When a performer or bar shares a Google Calendar (or any .ics) link,
 // add it here: { id, name, url, performer?, defaultVenue? }. It is pulled every run.
@@ -507,7 +507,7 @@ function radarEntry(f, extra) {
   r.missingSince = r.upcoming ? null : (prev.missingSince || today);
   r.checked = f.checked;
   if (f.status) r.status = f.status;
-  r.silent = !r.upcoming && r.missingSince <= addDays(today, -21);
+  r.silent = !f.status && !r.upcoming && r.missingSince <= addDays(today, -21); // a verified status note already explains the silence
   r.verifyDue = f.checked < addDays(today, -120);
   return r;
 }
