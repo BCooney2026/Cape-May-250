@@ -8,32 +8,11 @@ const OUT = 'probe-out';
 await mkdir(OUT, { recursive: true });
 
 const SEED = [
-  'https://calendar.google.com/calendar/ical/f7e6ccd58e61be3daa7c56b5e55bc4a39cabd41747e68f805d7e6759f597a68a%40group.calendar.google.com/public/basic.ics',
-  'https://events.sloppyjoes.com/',
-  'https://events.sloppyjoes.com/embed.js',
-  'https://core.service.elfsight.com/p/boot/?page=https%3A%2F%2Fgreenparrot.com%2Fkey-west-live-music&w=5973ebdd-dc35-4ffa-aa30-4fb4a705fc6f',
-  'https://nicknormanmusic.com/tour',
-  'https://nicknormanmusic.com/tour?format=json',
-  'https://tikihousekw.com/music?format=json',
-  'https://firstflightkw.com/events?format=json',
-  'https://www.lateda.com/schedule?format=json',
-  'https://www.songkick.com/metro-areas/84661-us-key-west?page=2',
-  'https://www.songkick.com/metro-areas/84661-us-key-west?page=3',
-  'https://allevents.in/key-west/live-music?page=2',
-  'https://www.hogfishbar.com/events?page=2',
-  'https://www.hankskeywest.com/',
-  'https://hankshairofthedogsaloon.com/',
-  'https://www.ramsheadsouthernmost.com/',
-  'https://www.durtyharrys.com/',
-  'https://www.ricksdurtyharrys.com/',
-  'https://www.keywesthotel.com/',
-  'https://www.thesainthotelkeywest.com/',
-  'https://www.surlysirensaloon.com/',
-  'https://www.oldsailorbar.com/',
-  'https://www.tipsyroosterkeywest.com/',
-  'https://www.macsplacekw.com/',
-  'https://www.bullkeywest.com/',
-  'https://www.theperryhotels.com/key-west',
+  'https://keyslivemusictonight.com/',
+  'https://keyslivemusictonight.com/bands',
+  'https://www.rockkeywest.com/',
+  'https://www.keywestconcierge.com/live-music-calendar/',
+  'https://www.oceankey.com/calendar',
 ];
 
 const robotsCache = {};
@@ -115,7 +94,7 @@ async function probe(url, depth) {
     const file = `${OUT}/${String(++n).padStart(3, '0')}_${new URL(url).host.replace(/^www\./, '')}.${/json/.test(rec.type || '') ? 'json' : 'html'}`;
     await writeFile(file, body.slice(0, 3_000_000));
     rec.file = file;
-    if (depth === 0 && r.ok && rec.links) {
+    if (depth === 0 && r.ok && rec.links && !process.env.NO_CRAWL) {
       const origin = new URL(r.url).origin;
       for (const l of rec.links.slice(0, 4)) {
         try { const abs = new URL(l, r.url); if (abs.origin === origin) await probe(abs.href, 1); } catch {}
