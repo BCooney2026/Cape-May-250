@@ -8,11 +8,12 @@ const OUT = 'probe-out';
 await mkdir(OUT, { recursive: true });
 
 const SEED = [
-  'https://keyslivemusictonight.com/',
-  'https://keyslivemusictonight.com/bands',
-  'https://www.rockkeywest.com/',
-  'https://www.keywestconcierge.com/live-music-calendar/',
-  'https://www.oceankey.com/calendar',
+  'https://keyslivemusictonight.com/robots.txt',
+  'https://www.rockkeywest.com/robots.txt',
+  'https://keyslivemusictonight.com/v/hogs-breath',
+  'https://keyslivemusictonight.com/v/sloppy-joes',
+  'https://keyslivemusictonight.com/v/green-parrot',
+  'https://keyslivemusictonight.com/venues',
 ];
 
 const robotsCache = {};
