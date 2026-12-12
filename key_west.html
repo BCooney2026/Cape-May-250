@@ -1411,7 +1411,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 
   // Crawl: up to 3 stops, highest-scoring sets first, different venues and performers, spaced at least 90 minutes apart.
   function crawl(day, now) {
-    var list = eventsFor(day).filter(isBand);
+    var list = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA; }); // never route the crew to a show with no posted time
     if (day === now.date) list = list.filter(function (e) { return mins(e.time) + SET_LENGTH_MIN > now.mins; });
     else list = list.filter(function (e) { return mins(e.time) >= 11 * 60; }); // the crew launches around noon
     var picks = [];
