@@ -2,7 +2,7 @@
   "name": "Family Vacation",
   "short_name": "Vacation",
   "description": "Family Vacation hub",
-  "start_url": "./index.html",
+  "start_url": "./index.html?icon=2026-12-family",
   "display": "standalone",
   "background_color": "#07192f",
   "theme_color": "#12264a",
