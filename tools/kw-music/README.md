@@ -12,10 +12,16 @@ section at the top of `key_west.html` reads that file and shows:
 ## Sources
 | Source | What it covers |
 |---|---|
+| keyslivemusictonight.com feed (Live Music Tonight) | Published JSON feed, one call per day for 30 days. The big one for bars that block bots: Sloppy Joe's, Hog's Breath, Durty Harry's (Durtbags), Rick's, Sunset Tiki at the Galleon. Slots it marks as "weekly pattern" show the note "Usual weekly slot, not confirmed". Credit: Live Music Tonight |
+| rockkeywest.com | About 4 weeks of listings (schema.org data): La Te Da, Key West EmPOURium, Havana Cabana, Doc's on Duval, Irish Kevin's |
+| songkick.com Key West metro (2 pages) | Ticketed concerts: Key West Theater, Coffee Butler Amphitheater, The Studios of Key West, San Carlos |
+| allevents.in Key West live music (2 pages) | Special events and NYE parties. Many have no start time; they show "Time TBA" and are dropped when another source has the same show with a time |
+| thekeywesttheater.com | Every Key West Theater and Back Stage Listening Room show, months ahead |
+| oceankey.com/calendar | Sunset Pier music straight from Ocean Key |
+| hogfishbar.com/events | Hogfish's own lineup (minutes from Beach House) |
 | livemusiceveryday.com calendar feed | Island-wide calendar (40 to 70 shows a day), about 45 days ahead; Key West and Stock Island only. Also covers Hog's Breath, whose own site blocks bots |
 | schoonerwharf.com/entertainment.htm | Schooner Wharf's monthly calendar (Joe the Show Mondays, Nick Brownell, Tony Baltimore) |
 | keywesttourist.com/live-music | About 30 bars, roughly 9 days ahead (Green Parrot, Smokin' Tuna, Rick's, Sloppy Joe's, Hank's, Irish Kevin's, Durty Harry's, Blue Heaven, Sunset Pier...) |
-| Green Parrot calendar widget | Every Green Parrot booking, usually 3+ months ahead |
 | cliffcody.com/tour | Cliff Cody's posted gigs (Key West only) |
 | zachlovering.com schedule file | Zach Lovering's week-by-week gigs (solo and Tequila Time Machine) |
 | davemininberg.com/upcoming | Dave Mininberg's posted shows (Key West only) |
@@ -25,7 +31,15 @@ section at the top of `key_west.html` reads that file and shows:
 
 **The Durtbags' website calendar is set to private** (it won't display for anyone), so they come from the bar listings. If they make it public, add it under CALENDAR_FEEDS.
 
-**Not used, on purpose:** Schooner Wharf, Smokin' Tuna, Hog's Breath, Sloppy Joe's, General
+**Green Parrot (Dec 2026):** the bar's calendar widget moved its bookings behind a private,
+token-protected service, so the direct feed was removed. Green Parrot now comes from Live Music
+Tonight, LiveMusicEveryDay and KeyWestTourist (about 45 days ahead instead of 3+ months).
+
+**Not used, on purpose:** Bandsintown (Cloudflare blocks bots), Sloppy Joe's own Timely calendar and
+Hank's own widget (private APIs; both bars come in through Live Music Tonight instead), the Durtbags'
+Google Calendar (Google's robots.txt disallows the public feed), weekly-residency pages with no dates
+(Rams Head, Mangoes, Island Dogs, Bull & Whistle: too easy to go stale).
+ Schooner Wharf, Smokin' Tuna, Hog's Breath, Sloppy Joe's, General
 Horseplay and Luffkid's site block automated visitors, and this updater respects that rather than
 disguising itself. Facebook and Instagram can't be read automatically either. Their gigs still
 appear whenever one of the sources above lists them.

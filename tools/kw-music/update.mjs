@@ -1,6 +1,6 @@
 // Key West live music updater.
 // Runs on GitHub Actions every 4 hours (see .github/workflows/kw-music.yml).
-// Pulls venue, performer and Key West calendar schedules, scores each set for the Cooney crew,
+// Pulls venue, performer and island-wide calendar schedules (17 sources), scores each set for the Cooney crew,
 // and writes data/kw-music.json, which key_west.html reads. No dependencies: plain Node 20.
 //
 // Safety rules:
@@ -147,46 +147,6 @@ async function keyWestTourist() {
     }
   }
   if (!out.length) throw new Error('page loaded but no venue sets were found (layout may have changed)');
-  return out;
-}
-
-// 2. Green Parrot: its calendar widget (Elfsight) holds every booking, months ahead.
-async function greenParrot(today) {
-  const W = '5973ebdd-dc35-4ffa-aa30-4fb4a705fc6f';
-  const url = 'https://core.service.elfsight.com/p/boot/?page=' + encodeURIComponent('https://greenparrot.com/key-west-live-music') + '&w=' + W;
-  const data = JSON.parse(await getText(url));
-  const s = data?.data?.widgets?.[W]?.data?.settings;
-  if (!s || !Array.isArray(s.events)) throw new Error('widget data not found (layout may have changed)');
-  const types = Object.fromEntries((s.eventTypes || []).map(t => [t.id, t.name]));
-  const horizon = addDays(today, 180);
-  const out = [];
-  const push = (date, e) => {
-    if (date < today || date > horizon) return;
-    const name = decode(e.name);
-    const sets = (name.match(/\bat\s+(\d{1,2}:\d{2}.*)$/i) || [])[1];
-    const kind = (e.eventType || []).map(id => types[id]).filter(Boolean).join(', ');
-    out.push({
-      date, time: (e.start?.time || '17:30').slice(0, 5),
-      act: name.replace(/\s+at\s+\d{1,2}:\d{2}.*$/i, '').trim(),
-      venue: 'Green Parrot Bar', address: '601 Whitehead St',
-      ...(sets ? { note: 'Sets at ' + sets } : {}),
-      ...(/live music/i.test(kind) || !kind ? {} : { kind }),
-    });
-  };
-  for (const e of s.events) {
-    const start = e.start?.date;
-    if (!start) continue;
-    if (e.repeatPeriod === 'noRepeat' || !e.repeatPeriod) { push(start, e); continue; }
-    // Weekly repeats (rare): expand on the chosen weekdays until the end date.
-    if (e.repeatFrequency === 'weekly' && Array.isArray(e.repeatWeeklyOnDays)) {
-      const end = e.repeatEndsDate?.date || horizon;
-      const skip = new Set((e.exceptions || []).map(x => x?.date || x));
-      for (let d = start; d <= end && d <= horizon; d = addDays(d, 1)) {
-        const wd = DAYS[new Date(d + 'T12:00:00Z').getUTCDay()].slice(0, 2);
-        if (e.repeatWeeklyOnDays.includes(wd) && !skip.has(d)) push(d, e);
-      }
-    }
-  }
   return out;
 }
 
@@ -385,11 +345,139 @@ async function schoonerWharf(today) {
   return parseSchooner(html, today); // can legitimately be empty on the last day of a month
 }
 
+// ---------- Added Dec 2026: more island-wide sources ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const trimNote = s => { const t = decode(s); return t.length > 90 ? t.slice(0, 87).replace(/\s+\S*$/, '') + '...' : t; };
+
+// schema.org Event blocks (JSON-LD) from any public page. Returns the raw objects.
+function ldEvents(html) {
+  const out = [];
+  for (const [, body] of String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let d; try { d = JSON.parse(body); } catch { continue; }
+    const stack = [d];
+    while (stack.length) {
+      const x = stack.pop();
+      if (Array.isArray(x)) stack.push(...x);
+      else if (x && typeof x === 'object') {
+        if (/Event$/.test([].concat(x['@type'] || '').join(' ')) && x.startDate) out.push(x);
+        else stack.push(...Object.values(x).filter(v => v && typeof v === 'object'));
+      }
+    }
+  }
+  return out;
+}
+// One JSON-LD event -> our shape (null if not Key West / Stock Island or unusable).
+function fromLd(e, today, opts = {}) {
+  const loc = (e.location && typeof e.location === 'object' && !Array.isArray(e.location)) ? e.location : {};
+  const a = (loc.address && typeof loc.address === 'object') ? loc.address : { streetAddress: decode(loc.address || '') };
+  const where = [loc.name, a.streetAddress, a.addressLocality, a.postalCode].map(decode).join(' ');
+  if (!opts.venue && !/key\s*west|stock\s*island|3304[05]/i.test(where)) return null;
+  const sd = String(e.startDate);
+  let date, time, timeTBA = false;
+  if (/T\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/.test(sd)) ({ date, time } = kwParts(new Date(sd)));
+  else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(sd)) { date = sd.slice(0, 10); time = sd.slice(11, 16); } // local time, no zone
+  else if (/^\d{4}-\d{2}-\d{2}$/.test(sd)) { date = sd; time = '19:00'; timeTBA = true; }
+  else return null;
+  if (date < today) return null;
+  const perf = [].concat(e.performer || []).map(p => decode(p && p.name)).filter(Boolean);
+  let act = decode(e.name) || perf.join(' & ');
+  const venue = opts.venue || decode(loc.name) || decode(a.streetAddress) || 'Venue TBA';
+  if (opts.stripVenue) act = act.replace(/\s+(@|at)\s+[^@]+$/i, '').trim(); // "Mac McAnally @ Key West Theater"
+  const vWord = venue.replace(/^the\s+/i, '').split(/\s+/)[0].replace(/[^\w']/g, '');
+  if (vWord.length > 2) act = act.replace(new RegExp(`\\s+(?:at|@)\\s+(?:the\\s+)?${vWord}\\b.*$`, 'i'), '').trim(); // "Curtis Jr. at Hogfish Bar & Grill"
+  if (!act) return null;
+  return { date, time, act, venue, address: decode(a.streetAddress), ...(timeTBA ? { timeTBA: true, note: 'Start time not posted' } : {}) };
+}
+async function ldPages(urls, today, opts) {
+  const out = [];
+  for (const u of urls) {
+    const html = await getText(u);
+    for (const e of ldEvents(html)) { const ev = fromLd(e, today, opts); if (ev) out.push(ev); }
+    await sleep(opts?.delay || 500);
+  }
+  return out;
+}
+
+// 12. Live Music Tonight (keyslivemusictonight.com): publishes a JSON feed for machine use
+// (see its llms.txt). One request per day; covers Sloppy Joe's, Hog's Breath, Durty Harry's and
+// other bars whose own sites block bots. Asked to credit it as "Live Music Tonight".
+async function liveMusicTonight(today) {
+  const out = [];
+  for (let i = 0; i < 30; i++) {
+    const date = addDays(today, i);
+    const data = JSON.parse(await getText(`https://keyslivemusictonight.com/api/tonight?date=${date}`));
+    for (const e of data.events || []) {
+      if (!/key\s*west|stock\s*island/i.test(e.town || '') || !e.act) continue;
+      const note = e.source?.startsWith('recurring') ? 'Usual weekly slot, not confirmed for this date' : (e.note ? trimNote(e.note) : '');
+      out.push({
+        date: e.date || date, time: e.start_time || '19:00', act: decode(e.act), venue: decode(e.venue_name),
+        address: decode((e.address || '').split(',')[0]),
+        ...(e.start_time ? {} : { timeTBA: true }), ...(note ? { note } : {}),
+      });
+    }
+    await sleep(400);
+  }
+  if (!out.length) throw new Error('feed answered but had no Key West shows (format may have changed)');
+  return out;
+}
+
+// 13. Key West Theater: its own upcoming-shows list ("Date: December 12, 2026, 8:00 pm").
+function parseKwTheater(html, today) {
+  const out = [];
+  const flat = html.replace(/<script[\s\S]*?<\/script>/gi, ' ');
+  const re = /(?:<h\d[^>]*>|<a[^>]*>)\s*([^<]{3,140}?)\s*<\/(?:h\d|a)>[\s\S]{0,600}?Date:\s*(?:<[^>]+>\s*)*([A-Z][a-z]+ \d{1,2}, \d{4}),\s*(\d{1,2}:\d{2}\s*[ap]m)/gi;
+  for (const [, title, d, t] of flat.matchAll(re)) {
+    const m = d.match(/([A-Za-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})/);
+    const date = `${m[3]}-${pad(MONTHS[m[1].toLowerCase()])}-${pad(m[2])}`;
+    const act = decode(title);
+    if (date < today || /^(tickets|date|door|buy)/i.test(act)) continue;
+    out.push({ date, time: to24(t.toUpperCase()), act, venue: 'Key West Theater', address: '512 Eaton St' });
+  }
+  return out;
+}
+async function kwTheater(today) {
+  const out = parseKwTheater(await getText('https://www.thekeywesttheater.com/'), today);
+  if (!out.length) throw new Error('page loaded but no shows found (layout may have changed)');
+  return out;
+}
+
+// 14. Ocean Key Resort calendar: one card per date for Sunset Pier music ("Dec 12", "Time: 1:00 pm").
+function parseOceanKey(html, today) {
+  const out = [];
+  const [ty, tm] = today.split('-').map(Number);
+  for (const card of html.split(/EventsGridView_card__/).slice(1)) {
+    const mon = (card.match(/flagMonth[^>]*>([A-Za-z]{3})/) || [])[1];
+    const day = (card.match(/flagDay[^>]*>(\d{1,2})/) || [])[1];
+    const cat = decode((card.match(/EventsGridView_category[^>]*>([^<]*)/) || [])[1]);
+    const title = decode((card.match(/EventsGridView_eventHeading[^>]*>([^<]*)/) || [])[1]);
+    const time = decode((card.match(/>Time:\s*([^<]*)/) || [])[1]);
+    const place = decode((card.match(/>Location:\s*([^<]*)/) || [])[1]);
+    if (!mon || !day || !/music/i.test(cat) || !/sunset\s*pier/i.test(place)) continue;
+    const m = MONTHS[mon.toLowerCase()];
+    const date = `${m < tm ? ty + 1 : ty}-${pad(m)}-${pad(day)}`; // no year on the card
+    const start = rangeStart(time);
+    if (!start || date < today) continue;
+    out.push({ date, time: start, act: title.replace(/^Live at Sunset Pier\s*[–—-]\s*/i, ''), venue: 'Sunset Pier', address: '0 Duval St' });
+  }
+  return out;
+}
+async function oceanKey(today) {
+  const out = parseOceanKey(await getText('https://www.oceankey.com/calendar'), today);
+  if (!out.length) throw new Error('calendar loaded but no Sunset Pier music found (layout may have changed)');
+  return out;
+}
+
 const SOURCES = [
+  { id: 'livemusictonight', name: 'Live Music Tonight (keyslivemusictonight.com feed)', url: 'https://keyslivemusictonight.com/key-west', run: t => liveMusicTonight(t) },
+  { id: 'rockkeywest', name: 'Rock Key West listings', url: 'https://www.rockkeywest.com/', run: t => ldPages(['https://www.rockkeywest.com/'], t) },
+  { id: 'songkick', name: 'Songkick Key West concerts', url: 'https://www.songkick.com/metro-areas/84661-us-key-west', run: t => ldPages(['https://www.songkick.com/metro-areas/84661-us-key-west', 'https://www.songkick.com/metro-areas/84661-us-key-west?page=2'], t, { stripVenue: true, delay: 3000 }) },
+  { id: 'allevents', name: 'AllEvents Key West live music', url: 'https://allevents.in/key-west/live-music', run: t => ldPages(['https://allevents.in/key-west/live-music', 'https://allevents.in/key-west/live-music?page=2'], t) },
+  { id: 'kwtheater', name: 'Key West Theater shows', url: 'https://www.thekeywesttheater.com/', run: t => kwTheater(t) },
+  { id: 'oceankey', name: 'Sunset Pier (Ocean Key calendar)', url: 'https://www.oceankey.com/calendar', run: t => oceanKey(t) },
+  { id: 'hogfish', name: 'Hogfish Bar & Grill music', url: 'https://www.hogfishbar.com/events', run: t => ldPages(['https://www.hogfishbar.com/events'], t, { venue: 'Hogfish Bar & Grill' }) },
   { id: 'livemusiceveryday', name: 'LiveMusicEveryDay (island-wide calendar)', url: 'https://livemusiceveryday.com/', run: t => tribeFeed({ url: 'https://livemusiceveryday.com/wp-json/tribe/events/v1/events', stripAt: true, days: 45, maxPages: 45 }, t) },
   { id: 'schooner', name: 'Schooner Wharf music calendar', url: 'https://www.schoonerwharf.com/entertainment.htm', run: t => schoonerWharf(t) },
   { id: 'keywesttourist', name: 'KeyWestTourist (about 30 bars)', url: 'https://www.keywesttourist.com/live-music/', run: () => keyWestTourist() },
-  { id: 'greenparrot', name: 'Green Parrot calendar', url: 'https://greenparrot.com/key-west-live-music', run: t => greenParrot(t) },
   { id: 'zachlovering', name: 'Zach Lovering schedule', url: 'https://www.zachlovering.com/', run: t => zachLovering(t) },
   { id: 'mininberg', name: 'Dave Mininberg shows', url: 'https://www.davemininberg.com/upcoming', run: t => daveMininberg(t) },
   { id: 'joetheshow', name: 'Joe the Show calendar', url: 'https://joetheshow.com/', run: t => tribeFeed({ url: 'https://joetheshow.com/wp-json/tribe/events/v1/events', performer: 'Joe the Show' }, t) },
@@ -401,7 +489,7 @@ const SOURCES = [
 ];
 // When two sources list the same venue, date and time, the later one in this list wins
 // (direct venue and artist feeds beat the aggregator).
-const MERGE_ORDER = ['livemusiceveryday', 'keywesttourist', 'schooner', 'irishkevins', 'greenparrot', 'joetheshow', 'scottkirby', 'zachlovering', 'mininberg', 'cliffcody', ...CALENDAR_FEEDS.map(f => f.id), 'manual'];
+const MERGE_ORDER = ['allevents', 'songkick', 'rockkeywest', 'livemusiceveryday', 'keywesttourist', 'livemusictonight', 'oceankey', 'hogfish', 'kwtheater', 'schooner', 'irishkevins', 'joetheshow', 'scottkirby', 'zachlovering', 'mininberg', 'cliffcody', ...CALENDAR_FEEDS.map(f => f.id), 'manual'];
 
 // ---------- Scoring ----------
 // Normalized performer name: strips set times, "w/ guests", "Duo", "Band", etc.
@@ -439,6 +527,27 @@ const VENUE_ALIASES = [
   [/^rick'?s\b/i, "Rick's Bar Key West"],
   [/hog'?s\s*breath/i, "Hog's Breath Saloon"],
   [/schooner/i, 'Schooner Wharf Bar & Grill'],
+  [/sloppy\s*joe/i, "Sloppy Joe's Bar"],
+  [/durty\s*harry/i, "Durty Harry's"],
+  [/sunset\s*pier/i, 'Sunset Pier'],
+  [/old\s*sailor/i, 'Old Sailor Bar'],
+  [/island\s*dogs/i, 'Island Dogs Bar'],
+  [/hogfish/i, 'Hogfish Bar & Grill'],
+  [/^bali\s*bar/i, 'Bali Bar'],
+  [/willie\s*t/i, "Willie T's"],
+  [/^portside/i, 'Portside Bar & Grill'],
+  [/tiki\s*house/i, 'Tiki House Key West'],
+  [/capt(ain)?\.?\s*tony/i, "Captain Tony's Saloon"],
+  [/alamo/i, 'The Alamo Key West'],
+  [/hank'?s/i, "Hank's Hair of the Dog Saloon"],
+  [/mangoes/i, 'Mangoes Restaurant Key West'],
+  [/em\s*pour\s*ium/i, 'Key West EmPOURium'],
+  [/salty\s*oyster/i, 'Salty Oyster Dockside Bar & Grill'],
+  [/two\s*friends/i, 'Two Friends Patio Restaurant & Bar'],
+  [/la\s*te\s*da/i, 'La Te Da'],
+  [/key\s*west\s*theat/i, 'Key West Theater'],
+  [/sunset\s*tiki/i, 'Sunset Tiki Bar (Galleon)'],
+  [/bull\s*(&|and)\s*whistle/i, 'The Bull & Whistle Bar'],
 ];
 const canonVenue = v => (VENUE_ALIASES.find(([re]) => re.test(v)) || [null, v])[1];
 const venueKey = v => canonVenue(v).toLowerCase().replace(/[^a-z]/g, '').slice(0, 10);
@@ -475,20 +584,27 @@ for (const src of SOURCES) {
 
 const merged = new Map();  // venue key -> event
 const byAct = new Map();   // act key -> venue key
+const sameShowKey = ev => `${ev.date}|${performerKey(ev.act)}|${venueKey(ev.venue)}`; // sources disagree on start time
 for (const id of MERGE_ORDER) {
   for (const raw of bySource[id] || []) {
     if (raw.date < today) continue;
     const ev = { ...raw, venue: canonVenue(raw.venue) };
-    const ak = actKey(ev);
-    if (byAct.has(ak)) merged.delete(byAct.get(ak)); // same show from an earlier source
+    if (byAct.has(actKey(ev))) merged.delete(byAct.get(actKey(ev))); // same show from an earlier source
+    const prev = merged.get(byAct.get(sameShowKey(ev)));
+    if (prev && prev.source !== ev.source) merged.delete(byAct.get(sameShowKey(ev))); // two sets in one source both stay
     merged.set(key(ev), ev);
-    byAct.set(ak, key(ev));
+    byAct.set(actKey(ev), key(ev));
+    byAct.set(sameShowKey(ev), key(ev));
   }
 }
-const base = [...merged.values()];
+// A listing with no posted start time is dropped when another source has the same show timed
+// (same day and venue, or same day and act).
+const timed = [...merged.values()].filter(e => !e.timeTBA);
+const base = [...merged.values()].filter(e => !e.timeTBA || !timed.some(t => t.date === e.date &&
+  (venueKey(t.venue) === venueKey(e.venue) || performerKey(e.act).startsWith(performerKey(t.act).split(' ').slice(0, 2).join(' ')))));
 
 const events = base
-  .map(ev => ({ ...ev, timeLabel: label12(ev.time), ...score(ev) }))
+  .map(ev => ({ ...ev, timeLabel: ev.timeTBA ? 'Time TBA' : label12(ev.time), ...score(ev) }))
   .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || b.score - a.score);
 
 // Radar: next posted date for every name worth tracking.
