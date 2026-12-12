@@ -8,59 +8,32 @@ const OUT = 'probe-out';
 await mkdir(OUT, { recursive: true });
 
 const SEED = [
-  // aggregators
-  'https://www.bandsintown.com/c/key-west-fl',
-  'https://www.bandsintown.com/c/key-west-fl/all-dates/genre/all-genres',
-  'https://www.bandsintown.com/v/10031072-sunset-pier',
-  'https://www.songkick.com/metro-areas/84661-us-key-west',
-  'https://allevents.in/key-west/live-music',
-  'https://keywestmusicmagazine.com/',
-  'https://fla-keys.com/calendar/key-west/',
-  'https://visitfloridakeys.com/plan-your-trip/plan-book/events',
-  'https://www.keywesttourist.com/live-entertainment/',
-  'https://www.keywesttourist.com/live-music/',
-  'https://konklife.com/',
-  'https://keysweekly.com/',
-  // venues
-  'https://www.oceankey.com/calendar',
-  'https://www.oceankey.com/wp-json/tribe/events/v1/events',
-  'https://greenparrot.com/key-west-live-music',
-  'https://joetheshow.com/wp-json/tribe/events/v1/events',
-  'https://rockhouselive.com/',
-  'https://www.keywesttheater.com/',
-  'https://www.thekeywesttheater.com/',
-  'https://www.keywestconcertseries.com/',
-  'https://www.firstflightkw.com/',
-  'https://www.celticconch.com/',
-  'https://www.islanddogsbar.com/',
-  'https://www.capttonyssaloon.com/',
-  'https://www.williets.com/',
-  'https://www.hankshairofthedog.com/',
-  'https://www.hogfishbar.com/',
-  'https://www.halfshellrawbar.com/',
-  'https://www.surlysiren.com/',
-  'https://www.thesurlysiren.com/',
-  'https://www.mangoeskeywest.com/',
-  'https://www.blueheavenkw.com/',
-  'https://www.lateda.com/',
-  'https://www.pierhouse.com/',
-  'https://www.rickskeywest.com/',
-  'https://www.twofriendskeywest.com/',
-  'https://www.bourbonstpub.com/',
-  'https://www.sunsettikibar.com/',
-  'https://www.tikihousekeywest.com/',
-  'https://www.virgilioskeywest.com/',
-  'https://www.sloppyjoes.com/',
-  'https://www.smokintunasaloon.com/',
-  // performers
-  'https://www.tonybaltimore.com/',
-  'https://www.nicknormanmusic.com/',
-  'https://www.thedurtbags.com/',
-  'https://www.durtbags.com/',
-  'https://www.joalrush.com/',
-  'https://www.drewbearmusic.com/',
-  'https://www.nickbrownell.com/',
-  'https://www.ravencooper.com/',
+  'https://calendar.google.com/calendar/ical/f7e6ccd58e61be3daa7c56b5e55bc4a39cabd41747e68f805d7e6759f597a68a%40group.calendar.google.com/public/basic.ics',
+  'https://events.sloppyjoes.com/',
+  'https://events.sloppyjoes.com/embed.js',
+  'https://core.service.elfsight.com/p/boot/?page=https%3A%2F%2Fgreenparrot.com%2Fkey-west-live-music&w=5973ebdd-dc35-4ffa-aa30-4fb4a705fc6f',
+  'https://nicknormanmusic.com/tour',
+  'https://nicknormanmusic.com/tour?format=json',
+  'https://tikihousekw.com/music?format=json',
+  'https://firstflightkw.com/events?format=json',
+  'https://www.lateda.com/schedule?format=json',
+  'https://www.songkick.com/metro-areas/84661-us-key-west?page=2',
+  'https://www.songkick.com/metro-areas/84661-us-key-west?page=3',
+  'https://allevents.in/key-west/live-music?page=2',
+  'https://www.hogfishbar.com/events?page=2',
+  'https://www.hankskeywest.com/',
+  'https://hankshairofthedogsaloon.com/',
+  'https://www.ramsheadsouthernmost.com/',
+  'https://www.durtyharrys.com/',
+  'https://www.ricksdurtyharrys.com/',
+  'https://www.keywesthotel.com/',
+  'https://www.thesainthotelkeywest.com/',
+  'https://www.surlysirensaloon.com/',
+  'https://www.oldsailorbar.com/',
+  'https://www.tipsyroosterkeywest.com/',
+  'https://www.macsplacekw.com/',
+  'https://www.bullkeywest.com/',
+  'https://www.theperryhotels.com/key-west',
 ];
 
 const robotsCache = {};
@@ -152,6 +125,7 @@ async function probe(url, depth) {
 }
 
 for (const u of SEED) await probe(u, 0);
+if (process.env.SKIP_DISCOVERY) { await writeFile(`${OUT}/report.json`, JSON.stringify(report, null, 1)); process.exit(0); }
 
 // Auto-discover venue websites from KeyWestTourist venue pages ("Website" links).
 try {
