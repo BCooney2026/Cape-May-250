@@ -1,0 +1,19 @@
+name: KW source probe (throwaway branch only)
+on:
+  push:
+    branches: [probe-sources]
+    paths: ['tools/kw-music/probe.mjs', '.github/workflows/kw-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: node tools/kw-music/probe.mjs
+      - run: |
+          git config user.name "kw-probe"; git config user.email "kw-probe@users.noreply.github.com"
+          git add -f probe-out && git commit -qm "probe results" && git push
