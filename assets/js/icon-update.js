@@ -14,8 +14,8 @@
         file names in it and in every page's apple-touch-icon link. */
 (function () {
   'use strict';
-  var ICON_VERSION = '2026-12-family';
-  var ICON_FILE = 'assets/icons/apple-touch-icon.png?v=2';
+  var ICON_VERSION = '2026-12-nye';
+  var ICON_FILE = 'assets/icons/apple-touch-icon-nye26.png';
   var SITE = 'https://vacation.cooneysparadise.com/';
 
   var params = new URLSearchParams(location.search);
