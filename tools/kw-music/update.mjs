@@ -390,8 +390,10 @@ function fromLd(e, today, opts = {}) {
 }
 async function ldPages(urls, today, opts) {
   const out = [];
-  for (const u of urls) {
-    const html = await getText(u);
+  for (const [i, u] of urls.entries()) {
+    let html;
+    try { html = await getText(u); } catch (e) { if (i === 0) throw e; break; } // extra pages are a bonus; keep page 1 if they refuse
+
     for (const e of ldEvents(html)) { const ev = fromLd(e, today, opts); if (ev) out.push(ev); }
     await sleep(opts?.delay || 500);
   }
