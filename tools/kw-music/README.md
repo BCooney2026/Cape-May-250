@@ -44,6 +44,14 @@ Horseplay and Luffkid's site block automated visitors, and this updater respects
 disguising itself. Facebook and Instagram can't be read automatically either. Their gigs still
 appear whenever one of the sources above lists them.
 
+## Happy hours
+Every run also pulls KeyWestTourist's happy hour list (keywesttourist.com/happy-hour-bars, about
+70 bars) into `happyHours` in the same JSON, turning text like "4:00 - 7:00 pm (Monday - Thursday)"
+into day/time windows. `HH_PICKS` in `update.mjs` stars the crew's picks and fixes known errors
+(Green Parrot: Mon and Tue only); `HH_EXTRA` adds verified ones the list is missing (Smokin' Tuna).
+If the list fails, last run's copy is kept and the lineups are untouched. The page shows a Happy
+Hour Radar (on now, starting soon) and tags any set with a happy hour running at that bar.
+
 ## Adding a calendar someone shares with you
 If a performer or bar sends a Google Calendar link, add one line to `CALENDAR_FEEDS` in
 `update.mjs`. For a Google Calendar, the feed address is:

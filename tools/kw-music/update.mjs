@@ -467,6 +467,96 @@ async function oceanKey(today) {
   return out;
 }
 
+// ---------- Happy hours ----------
+// KeyWestTourist keeps a list of ~75 Key West happy hours (keywesttourist.com/happy-hour-bars).
+// It's pulled every run and turned into day/time windows; HH_PICKS layers the crew's own picks
+// and verified corrections on top. If the page fails, the previous list is kept.
+const HH_DAYS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+const HH_PICKS = [
+  { match: /boat\s*house/i, star: true, note: 'Your regular. Reservations are not taken 3:45 to 6:45, so just walk in.' },
+  { match: /half\s*shell/i, star: true, deal: '50% off all starters, 30% off select raw bar, $2 Gulf oysters, $3 cold-water oysters' },
+  { match: /sunset\s*tiki/i, star: true, note: 'At the Galleon. 2-for-1: the bartender hands you a token for the second drink, good later or another day.' },
+  { match: /pepe'?s\s*caf/i, star: true, note: 'The Monday meatloaf place.' },
+  { match: /schooner/i, star: true, note: 'Two happy hours: morning and early evening.' },
+  { match: /alonzo/i, star: true },
+  { match: /conch\s*republic/i, star: true, deal: '2-for-1 drinks at the bar and patio' },
+  { match: /green\s*parrot/i, star: true, windows: [{ days: [1, 2], start: '16:00', end: '19:00' }], schedule: 'Mon and Tue 4 to 7 PM (listings disagree; some say Mon to Thu plus Fri till 5:30)', note: 'Ask the bartender. The bar\'s own listing says Monday and Tuesday.' },
+  { match: /hogfish/i, area: 'Stock Island, near Beach House' },
+  { match: /salty\s*oyster|perry\s*hotel/i, area: 'Stock Island, near Beach House' },
+  { match: /matt'?s\s*stock/i, area: 'Stock Island, near Beach House' },
+  { match: /geiger\s*key/i, area: 'Geiger Key, 15 minutes up US-1' },
+];
+// Not on KeyWestTourist's list but verified elsewhere.
+const HH_EXTRA = [
+  { name: "Smokin' Tuna Saloon", schedule: 'Daily 3 to 6 PM', deal: '50% off beer, wine and wells', windows: [{ days: [0, 1, 2, 3, 4, 5, 6], start: '15:00', end: '18:00' }], star: true, note: "From their bar menu; confirm at the bar. You're overdue here anyway." },
+];
+// Places that aren't open to the public or aren't in Key West.
+const HH_SKIP = /boondocks|kiki'?s\s*sandbar|havana\s*cabana|cabana\s*inn/i;
+
+function hhTime(h, m, mer) {
+  let hr = Number(h) % 12; if (/^p/i.test(mer)) hr += 12;
+  return `${pad(hr)}:${pad(m || 0)}`;
+}
+function hhDays(text) {
+  const t = text.toLowerCase().replace(/\./g, '');
+  if (/daily|dailey|every\s*day|everyday|evryday|7 days|monday through sunday|all week/.test(t)) return [0, 1, 2, 3, 4, 5, 6];
+  if (/weekdays/.test(t)) return [1, 2, 3, 4, 5];
+  const name = '(sun|mon|tue|wed|thu|fri|sat)[a-z]*';
+  const range = t.match(new RegExp(`${name}\\s*(?:-|–|to|through|thru)\\s*${name}`));
+  if (range) {
+    const a = HH_DAYS[range[1]], b = HH_DAYS[range[2]], out = [];
+    for (let d = a; ; d = (d + 1) % 7) { out.push(d); if (d === b || out.length > 7) break; }
+    return out;
+  }
+  const singles = [...t.matchAll(new RegExp(`\\b${name}`, 'g'))].map(m => HH_DAYS[m[1]]);
+  return singles.length ? [...new Set(singles)] : null;
+}
+// "4:00 - 6:30 pm (Daily)", "Monday through Friday from 5:00 pm to 7:00 pm", "8:00am - Noon, and 5:00 - 7:00 pm"
+function parseHappyHour(schedule) {
+  const s = schedule.replace(/^happy hour:?\s*/i, '').replace(/\bnoon\b/gi, '12:00 pm').replace(/\bmidnight\b/gi, '12:00 am').replace(/closed\s+(on\s+)?[a-z]+day/gi, '');
+  if (/all\s*day/i.test(s)) return { allDay: true, windows: [] };
+  if (/january|february|march|april|may\s+\d|june|july|august|september|october|november|december/i.test(s)) return { windows: [] }; // seasonal: show text only
+  const re = /(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|–|—|to)\s*(?:(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?|(close))/gi;
+  const hits = [...s.matchAll(re)];
+  const windows = [];
+  hits.forEach((m, i) => {
+    let [, h1, m1, a1, h2, m2, a2, close] = m;
+    a2 = a2 || (close ? '' : 'pm'); a1 = a1 || '';
+    if (!a1) a1 = (!close && Number(h1) % 12 > Number(h2) % 12) ? 'am' : (a2 || 'pm');
+    const start = hhTime(h1, m1, a1);
+    let end = close ? '26:00' : hhTime(h2, m2, a2);
+    if (end <= start) end = `${Number(end.slice(0, 2)) + 24}:${end.slice(3)}`; // runs past midnight
+    const after = s.slice(m.index + m[0].length, hits[i + 1]?.index ?? s.length).split(/[;&,]|\band\b(?!\s*(?:tue|wed|thu|fri|sat|sun|mon))/i)[0];
+    const before = s.slice(i ? hits[i - 1].index + hits[i - 1][0].length : 0, m.index);
+    const days = hhDays(after) || hhDays(before) || hhDays(s) || [0, 1, 2, 3, 4, 5, 6];
+    windows.push({ days, start, end });
+  });
+  return { windows };
+}
+function parseHappyHourPage(html) {
+  const out = [];
+  for (const [, name, desc, href] of html.matchAll(/propcard__name">([\s\S]*?)<\/h3>[\s\S]*?propcard__desc">([\s\S]*?)<\/p>[\s\S]*?propcard__cover" href="([^"]+)"/g)) {
+    const [sched, ...rest] = desc.split(/<br\s*\/?>/i);
+    const venue = decode(name).replace(/\s+-\s+.*$/, '').trim(); // "Bagatelle Key West - Historic Duval Street Dining"
+    const schedule = decode(sched).replace(/^happy hour:?\s*/i, '');
+    const deal = decode(rest.join(' '));
+    if (/guest|complimentary/i.test(deal + schedule) || HH_SKIP.test(venue)) continue; // hotel guests only, or not Key West
+    out.push({ name: venue, schedule, deal, url: new URL(href, 'https://www.keywesttourist.com').href, ...parseHappyHour(schedule) });
+  }
+  return out;
+}
+async function happyHours() {
+  const list = parseHappyHourPage(await getText('https://www.keywesttourist.com/happy-hour-bars/'));
+  if (list.length < 20) throw new Error(`only ${list.length} happy hours found (layout may have changed)`);
+  for (const x of HH_EXTRA) if (!list.some(v => v.name.toLowerCase() === x.name.toLowerCase())) list.push({ ...x });
+  return list.map(v => {
+    const pick = HH_PICKS.find(p => p.match.test(v.name)) || {};
+    const { match, ...extra } = pick;
+    return { ...v, ...extra, venue: canonVenue(v.name) };
+  }).filter(v => v.allDay || v.windows.length || v.schedule)
+    .sort((a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0) || a.name.localeCompare(b.name));
+}
+
 const SOURCES = [
   { id: 'livemusictonight', name: 'Live Music Tonight (keyslivemusictonight.com feed)', url: 'https://keyslivemusictonight.com/key-west', run: t => liveMusicTonight(t) },
   { id: 'rockkeywest', name: 'Rock Key West listings', url: 'https://www.rockkeywest.com/', run: t => ldPages(['https://www.rockkeywest.com/'], t) },
@@ -636,6 +726,16 @@ const flagged = Object.values(radar).flat().filter(r => r.silent || r.verifyDue)
 if (flagged.length) console.log('VERIFY THESE NAMES (silent 3+ weeks or not checked in 4 months): ' + flagged.join(', '));
 
 const dates = [...new Set(events.map(e => e.date))];
+// Happy hours: separate from the music sources, so a failure here never touches the lineups.
+let hh;
+try {
+  hh = { ok: true, checkedAt: new Date().toISOString(), source: 'https://www.keywesttourist.com/happy-hour-bars/', venues: await happyHours() };
+  console.log(`OK   happyhours: ${hh.venues.length} venues`);
+} catch (e) {
+  hh = { ...(previous.happyHours || { venues: [] }), ok: false, error: String(e.message || e) };
+  console.log(`FAIL happyhours: kept ${hh.venues.length} from last run (${hh.error})`);
+}
+
 const doc = {
   note: 'Generated by tools/kw-music/update.mjs. Do not edit by hand.',
   checkedAt: new Date().toISOString(),
@@ -644,6 +744,7 @@ const doc = {
   sources: report,
   favorites: NAMED.map(f => f.name),
   radar,
+  happyHours: hh,
   events,
 };
 await mkdir('data', { recursive: true });
