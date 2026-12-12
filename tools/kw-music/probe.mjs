@@ -8,10 +8,7 @@ const OUT = 'probe-out';
 await mkdir(OUT, { recursive: true });
 
 const SEED = [
-  'https://keyslivemusictonight.com/api/tonight?date=2026-12-31',
-  'https://keyslivemusictonight.com/api/week?days=10',
-  'https://www.rockkeywest.com/?page=2',
-  'https://www.rockkeywest.com/key-west',
+  'https://keywesttourist.com/happy-hour-bars',
 ];
 
 const robotsCache = {};
