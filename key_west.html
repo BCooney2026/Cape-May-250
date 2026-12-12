@@ -448,6 +448,14 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 .kwl-hh .hh-clock.soon{background:#30e8ff;color:#1b0d25}
 .kwl-hh .hh-band{color:#7fe3f2;font-weight:800}
 .kwl-hh a{color:#7fe3f2;font-weight:900;font-size:12px;margin-left:6px}
+.kwl-launch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-radius:18px;background:rgba(48,232,255,.10);border:1px solid rgba(48,232,255,.45);padding:10px 12px;margin-bottom:14px}
+.kwl-launch b{font-size:15px}
+.kwl-launch input{min-height:40px;border-radius:12px;border:1px solid rgba(255,209,102,.6);background:#1b0d25;color:#fff8ea;font-weight:900;font-size:16px;padding:4px 8px}
+.kwl-launch button{min-height:40px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffd166,#ff8fab);color:#1b0d25;font-weight:1000;padding:6px 14px;cursor:pointer}
+.kwl-launch button.ghost{background:transparent;color:#fff8ea;border:1px solid rgba(255,255,255,.35)}
+.kwl-launch .kwl-dim{flex-basis:100%}
+.kwl-hh li.hh-row{cursor:pointer}
+.kwl-stop.hhstop{border-color:#30e8ff;background:rgba(232,252,255,.97)}
 .kwl-hhtag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:1000;background:#ffd166;color:#1b0d25;white-space:nowrap}
 .kwl-fine{font-size:12px;font-weight:700;color:rgba(255,248,234,.6);margin:12px 0 0}
 </style>
@@ -471,6 +479,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 <section class="kwl" id="kwLive" aria-live="polite">
 <div class="kwl-status" id="kwlStatus">Loading the latest lineups&hellip;</div>
 <div class="kwl-days" id="kwlDays" role="tablist"></div>
+<div class="kwl-launch" id="kwlLaunch"></div>
 <div class="kwl-hh" id="kwlHH"></div>
 <div class="kwl-crawl" id="kwlCrawl"></div>
 <div class="kwl-radar" id="kwlRadar"></div>
@@ -1389,7 +1398,17 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
   var root = document.getElementById('kwLive');
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
-  var state = { data: null, day: null, showAll: false, showAllHH: false };
+  var state = { data: null, day: null, showAll: false, showAllHH: false, openHH: {}, launch: {} };
+  // "Out the door" times, per date, saved on this phone only.
+  try { state.launch = JSON.parse(localStorage.getItem('kwLaunch') || '{}') || {}; } catch (e) { state.launch = {}; }
+  function saveLaunch() { try { localStorage.setItem('kwLaunch', JSON.stringify(state.launch)); } catch (e) {} }
+  var DEFAULT_LAUNCH = 11 * 60; // the crew's usual launch when nobody has said otherwise
+  // Minute the plan starts from: the time you said you left, else now (today) or late morning (other days).
+  function startMins(day, now) {
+    var set = state.launch[day] ? mins(state.launch[day]) : null;
+    if (day === now.date) return Math.max(now.mins, set == null ? 0 : set);
+    return set == null ? DEFAULT_LAUNCH : set;
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function kwNow() {
@@ -1423,8 +1442,8 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
   // Crawl: up to 3 stops, highest-scoring sets first, different venues and performers, spaced at least 90 minutes apart.
   function crawl(day, now) {
     var list = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA; }); // never route the crew to a show with no posted time
-    if (day === now.date) list = list.filter(function (e) { return mins(e.time) + SET_LENGTH_MIN > now.mins; });
-    else list = list.filter(function (e) { return mins(e.time) >= 11 * 60; }); // the crew launches around noon
+    var start = startMins(day, now); // when you actually get out of the room
+    list = list.filter(function (e) { return mins(e.time) + SET_LENGTH_MIN > start && mins(e.time) >= start - 60; });
     var picks = [];
     var sorted = list.slice().sort(function (a, b) { return b.score - a.score || a.time.localeCompare(b.time); });
     // Best sets first; add one only if it's a new venue and at least CRAWL_GAP_MIN from every other stop.
@@ -1486,12 +1505,16 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     var e = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && vkey(e.venue) === k && mins(e.time) < mins(w.end) && mins(e.time) + SET_LENGTH_MIN > mins(w.start); })[0];
     return e ? '<div class="hh-band">🎸 ' + esc(e.act) + ' at ' + esc(e.timeLabel) + '</div>' : '';
   }
+  function menuUrl(v) { return v.menuUrl || 'https://www.google.com/search?q=' + encodeURIComponent(v.name + ' Key West menu'); }
   function hhRow(x, day, clockHtml) {
-    var v = x.v;
-    var deal = v.deal && v.deal.length > 110 ? v.deal.slice(0, 107).replace(/\s+\S*$/, '') + '...' : (v.deal || '');
-    return '<li><b>' + (v.star ? '⭐ ' : '') + esc(v.name) + '</b> ' + esc(span(x.w)) + (clockHtml || '') +
+    var v = x.v, open = !!state.openHH[v.name];
+    var deal = !open && v.deal && v.deal.length > 110 ? v.deal.slice(0, 107).replace(/\s+\S*$/, '') + '... (tap for more)' : (v.deal || '');
+    return '<li class="hh-row" data-hh="' + esc(v.name) + '"><b>' + (v.star ? '\u2B50 ' : '') + esc(v.name) + '</b> ' + esc(span(x.w)) + (clockHtml || '') +
+      '<a href="' + menuUrl(v) + '" target="_blank" rel="noopener">Menu</a>' +
+      (v.siteUrl ? '<a href="' + esc(v.siteUrl) + '" target="_blank" rel="noopener">Website</a>' : '') +
       '<a href="' + maps(v.name) + '" target="_blank" rel="noopener">Map</a>' +
       (deal ? '<div class="kwl-dim">' + esc(deal) + '</div>' : '') +
+      (open && v.schedule ? '<div class="kwl-dim">Posted hours: ' + esc(v.schedule) + '</div>' : '') +
       (v.note ? '<div class="kwl-dim">' + esc(v.note) + '</div>' : '') +
       (v.area ? '<div class="kwl-dim">📍 ' + esc(v.area) + '</div>' : '') +
       bandAt(v, day, x.w) + '</li>';
@@ -1522,7 +1545,8 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
       var hidden = Math.max(0, live.length - cap) + Math.max(0, soon.length - cap) + (state.showAllHH ? 0 : later.length);
       if (hidden) html += '<button class="kwl-more" type="button" id="kwlHHMore">Show all ' + all.length + ' happy hours today</button>';
     } else {
-      var sorted = all.sort(function (a, b) { return byStar(a, b) || mins(a.w.start) - mins(b.w.start); });
+      var from = startMins(state.day, now);
+      var sorted = all.filter(function (x) { return mins(x.w.end) > from; }).sort(function (a, b) { return byStar(a, b) || mins(a.w.start) - mins(b.w.start); });
       var shown = state.showAllHH ? sorted : sorted.filter(function (x) { return x.v.star; });
       html += '<ul>' + shown.map(function (x) { return hhRow(x, state.day, ''); }).join('') + '</ul>';
       if (sorted.length > shown.length) html += '<button class="kwl-more" type="button" id="kwlHHMore">Show all ' + sorted.length + ' happy hours</button>';
@@ -1532,12 +1556,56 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     el.innerHTML = html;
   }
 
+  function renderLaunch(now) {
+    var el = $('kwlLaunch'), day = state.day;
+    if (!day) { el.innerHTML = ''; return; }
+    var set = state.launch[day], today = day === now.date;
+    var help = set ? 'The Move and the happy hours below start from ' + clock(set) + '.'
+      : (today ? 'Planning from right now. Tap the button the second you actually leave.' : 'Planning from about 11 AM. Set your real time when you know it.');
+    el.innerHTML = '<b>\uD83D\uDEAA Out the door at</b> <input type="time" id="kwlLaunchTime" step="900" value="' + esc(set || '') + '" aria-label="Time we leave the room">' +
+      (today ? '<button type="button" id="kwlLaunchNow">We\'re out now</button>' : '') +
+      (set ? '<button type="button" class="ghost" id="kwlLaunchClear">Clear</button>' : '') +
+      '<span class="kwl-dim">' + esc(help) + '</span>';
+  }
+  // One happy-hour stop slotted into The Move, if none of the music stops already lands in a happy hour.
+  function hhStop(day, picks, start) {
+    if (picks.some(function (p) { return hhAt(p.venue, day, mins(p.time)); })) return null;
+    var taken = picks.map(function (p) { return vkey(p.venue); });
+    var best = null;
+    hhFor(day).forEach(function (x) {
+      var s = Math.max(mins(x.w.start), Math.ceil(start / 15) * 15);
+      if (mins(x.w.end) <= 15 * 60 || mins(x.w.end) - s < 45 || s > 22 * 60 || taken.indexOf(vkey(x.v.venue || x.v.name)) !== -1) return;
+      var clash = picks.some(function (p) { return Math.abs(mins(p.time) - s) < 75; });
+      if (clash) {
+        // slide later inside the window until it clears the music stops
+        for (var t = s + 15; t + 45 <= mins(x.w.end); t += 15) { if (picks.every(function (p) { return Math.abs(mins(p.time) - t) >= 75; })) { s = t; clash = false; break; } }
+      }
+      if (clash) return;
+      var score = (x.v.star ? 100 : 0) - (s - start) / 10;
+      if (!best || score > best.score) best = { x: x, at: s, score: score };
+    });
+    return best;
+  }
+
   function renderCrawl(now) {
     var picks = state.day ? crawl(state.day, now) : [];
     var el = $('kwlCrawl');
+    var start = state.day ? startMins(state.day, now) : 0;
+    var hs = state.day && hhList().length ? hhStop(state.day, picks, start) : null;
+    function hm(m) { return (m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
+    if (hs) picks = picks.concat([{ hh: hs, time: hm(hs.at) }]).sort(function (a, b) { return a.time.localeCompare(b.time); });
     if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">Nothing left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>'; return; }
     el.innerHTML = '<h3>' + (state.day === now.date ? "Tonight's Move" : 'The Move: ' + esc(longDay(state.day))) + '</h3>' +
+      (state.launch[state.day] ? '<p class="kwl-fine" style="margin:0 0 4px">Built from when you left: ' + esc(clock(state.launch[state.day])) + '.</p>' : '') +
       picks.map(function (e, i) {
+        if (e.hh) {
+          var v = e.hh.x.v, w = e.hh.x.w;
+          return '<div class="kwl-stop hhstop"><div class="kwl-num">' + (i + 1) + '</div><div>' +
+            '<div class="kwl-when">' + esc(clock(e.time)) + ' \u2022 ' + esc(v.name) + '</div>' +
+            '<b>\uD83C\uDF79 Happy hour stop' + (v.star ? ' \u2B50' : '') + '</b>' +
+            '<div class="kwl-why">' + esc(span(w)) + (v.deal ? ' \u2022 ' + esc(v.deal.length > 90 ? v.deal.slice(0, 87).replace(/\s+\S*$/, '') + '...' : v.deal) : '') + '</div>' +
+            '<a href="' + menuUrl(v) + '" target="_blank" rel="noopener">Menu &rarr;</a> &nbsp; <a href="' + maps(v.name) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
+        }
         return '<div class="kwl-stop' + (isFav(e) ? ' fav' : '') + '"><div class="kwl-num">' + (i + 1) + '</div><div>' +
           '<div class="kwl-when">' + esc(e.timeLabel) + ' • ' + esc(e.venue) + '</div>' +
           '<b>' + badge(e) + esc(e.act) + (hhAt(e.venue, e.date, mins(e.time)) ? ' <span class="kwl-hhtag">' + esc(hhAt(e.venue, e.date, mins(e.time))) + '</span>' : '') + '</b>' + (e.note ? '<div class="kwl-why">' + esc(e.note) + '</div>' : '') +
@@ -1593,7 +1661,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 
   function render() {
     var now = kwNow();
-    renderStatus(); renderDays(now.date); renderHH(now); renderCrawl(now); renderRadar(); renderList(now);
+    renderStatus(); renderDays(now.date); renderLaunch(now); renderHH(now); renderCrawl(now); renderRadar(); renderList(now);
   }
 
   root.addEventListener('click', function (ev) {
@@ -1602,7 +1670,18 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     var b = ev.target.closest('.kwl-day');
     if (b) { state.day = b.getAttribute('data-day'); state.showAll = false; state.showAllHH = false; render(); return; }
     if (ev.target.id === 'kwlMore') { state.showAll = true; render(); }
-    if (ev.target.id === 'kwlHHMore') { state.showAllHH = true; render(); }
+    if (ev.target.id === 'kwlHHMore') { state.showAllHH = true; render(); return; }
+    if (ev.target.id === 'kwlLaunchNow') { var n = kwNow(); state.launch[n.date] = (n.mins < 600 ? '0' : '') + Math.floor(n.mins / 60) + ':' + (n.mins % 60 < 10 ? '0' : '') + n.mins % 60; saveLaunch(); render(); return; }
+    if (ev.target.id === 'kwlLaunchClear') { delete state.launch[state.day]; saveLaunch(); render(); return; }
+    var row = ev.target.closest('.hh-row');
+    if (row && !ev.target.closest('a')) { var k = row.getAttribute('data-hh'); state.openHH[k] = !state.openHH[k]; render(); }
+  });
+
+  root.addEventListener('change', function (ev) {
+    if (ev.target.id === 'kwlLaunchTime' && state.day) {
+      if (ev.target.value) state.launch[state.day] = ev.target.value; else delete state.launch[state.day];
+      saveLaunch(); render();
+    }
   });
 
   root.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('.kwl-jump')) { ev.preventDefault(); ev.target.click(); } });

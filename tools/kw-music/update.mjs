@@ -476,12 +476,14 @@ async function oceanKey(today) {
 const HH_DAYS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 const HH_PICKS = [
   { match: /boat\s*house/i, star: true, note: 'Your regular. Reservations are not taken 3:45 to 6:45, so just walk in.' },
-  { match: /half\s*shell/i, star: true, deal: '50% off all starters, 30% off select raw bar, $2 Gulf oysters, $3 cold-water oysters' },
-  { match: /sunset\s*tiki/i, star: true, note: 'At the Galleon. 2-for-1: the bartender hands you a token for the second drink, good later or another day.' },
+  { match: /half\s*shell/i, star: true, deal: '50% off all starters, 30% off select raw bar, $2 Gulf oysters, $3 cold-water oysters', siteUrl: 'https://www.halfshellrawbar.com/' },
+  { match: /sunset\s*tiki/i, star: true, schedule: '2-for-1 Bloody Marys 10 AM to noon; 2-for-1 margaritas or well drinks 4 to 7 PM', deal: '2-for-1 Bloody Marys in the morning, 2-for-1 margaritas or wells in the evening',
+    windows: [{ days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '12:00' }, { days: [0, 1, 2, 3, 4, 5, 6], start: '16:00', end: '19:00' }],
+    note: 'At the Galleon. The bartender hands you a token for the second drink, good later or another day. Opens at noon Sunday.' },
   { match: /pepe'?s\s*caf/i, star: true, note: 'The Monday meatloaf place.' },
   { match: /schooner/i, star: true, note: 'Two happy hours: morning and early evening.' },
   { match: /alonzo/i, star: true },
-  { match: /conch\s*republic/i, star: true, deal: '2-for-1 drinks at the bar and patio' },
+  { match: /conch\s*republic/i, star: true, deal: '2-for-1 drinks at the bar and patio', menuUrl: 'https://conchrepublicseafood.com/full-menu' },
   { match: /green\s*parrot/i, star: true, windows: [{ days: [1, 2], start: '16:00', end: '19:00' }], schedule: 'Mon and Tue 4 to 7 PM (listings disagree; some say Mon to Thu plus Fri till 5:30)', note: 'Ask the bartender. The bar\'s own listing says Monday and Tuesday.' },
   { match: /hogfish/i, area: 'Stock Island, near Beach House' },
   { match: /salty\s*oyster|perry\s*hotel/i, area: 'Stock Island, near Beach House' },
@@ -490,7 +492,7 @@ const HH_PICKS = [
 ];
 // Not on KeyWestTourist's list but verified elsewhere.
 const HH_EXTRA = [
-  { name: "Smokin' Tuna Saloon", schedule: 'Daily 3 to 6 PM', deal: '50% off beer, wine and wells', windows: [{ days: [0, 1, 2, 3, 4, 5, 6], start: '15:00', end: '18:00' }], star: true, note: "From their bar menu; confirm at the bar. You're overdue here anyway." },
+  { name: "Smokin' Tuna Saloon", schedule: 'Daily 3 to 6 PM', deal: '50% off beer, wine and wells', windows: [{ days: [0, 1, 2, 3, 4, 5, 6], start: '15:00', end: '18:00' }], star: true, note: "From their bar menu; confirm at the bar. You're overdue here anyway.", menuUrl: 'https://places.singleplatform.com/smokin-tuna-saloon/menu' },
 ];
 // Places that aren't open to the public or aren't in Key West.
 const HH_SKIP = /boondocks|kiki'?s\s*sandbar|havana\s*cabana|cabana\s*inn/i;
