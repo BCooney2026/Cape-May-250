@@ -1,74 +1,96 @@
 [
  {
-  "url": "https://keyslivemusictonight.com/robots.txt",
+  "url": "https://keyslivemusictonight.com/api/tonight?date=2026-12-31",
   "status": 200,
-  "finalUrl": "https://keyslivemusictonight.com/robots.txt",
-  "type": "text/plain; charset=utf-8",
-  "bytes": 3509,
-  "file": "probe-out/001_keyslivemusictonight.com.html"
+  "finalUrl": "https://keyslivemusictonight.com/api/tonight?date=2026-12-31",
+  "type": "application/json; charset=utf-8",
+  "bytes": 24410,
+  "file": "probe-out/001_keyslivemusictonight.com.json"
  },
  {
-  "url": "https://www.rockkeywest.com/robots.txt",
+  "url": "https://keyslivemusictonight.com/api/week?days=10",
   "status": 200,
-  "finalUrl": "https://www.rockkeywest.com/robots.txt",
-  "type": "text/plain",
-  "bytes": 1397,
-  "file": "probe-out/002_rockkeywest.com.html"
+  "finalUrl": "https://keyslivemusictonight.com/api/week?days=10",
+  "type": "application/json; charset=utf-8",
+  "bytes": 1153,
+  "file": "probe-out/002_keyslivemusictonight.com.json"
  },
  {
-  "url": "https://keyslivemusictonight.com/v/hogs-breath",
+  "url": "https://www.rockkeywest.com/?page=2",
   "status": 200,
-  "finalUrl": "https://keyslivemusictonight.com/v/hogs-breath",
-  "type": "text/html; charset=utf-8",
-  "bytes": 56541,
-  "title": "Hog&#39;s Breath Saloon live music schedule · Key West, tonight and this week",
+  "finalUrl": "https://www.rockkeywest.com/?page=2",
+  "type": "text/html",
+  "bytes": 702009,
+  "title": "Live Music Tonight in the Florida Keys | Rock Key West",
+  "ticketmaster": true,
   "ldEvents": true,
-  "ldCount": 40,
+  "ldCount": 207,
   "links": [
-   "https://keyslivemusictonight.com/v/hogs-breath"
+   "https://wheremusiclives.net/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-12/",
+   "https://irishkevins.com/event/mylo-omaolain-9/2026-12-12/",
+   "https://www.loreleicabanabar.com/entertainment/abstract-radio-16/",
+   "https://hogfishbar.com/events",
+   "https://sundownerskeylargo.com/key-largo-milemarker104-bayside-sundowners-key-largo-live-music",
+   "https://irishkevins.com/event/irish-kevin-46/2026-12-12/",
+   "https://kikissandbar.com/events/giaco-pop-rock-12-12/",
+   "https://www.lateda.com/schedule",
+   "https://irishkevins.com/event/riptide-riot-2/2026-12-12/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-13/",
+   "https://irishkevins.com/event/oren-polak-9/2026-12-13/",
+   "https://www.loreleicabanabar.com/entertainment/steve-webb-2/2026-12-13/",
+   "https://irishkevins.com/event/mylo-omaolain-9/2026-12-13/",
+   "https://kikissandbar.com/events/circa-22-band-12-13/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-13/",
+   "https://irishkevins.com/event/aaron-hudgins-12/2026-12-14/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-14/",
+   "https://www.loreleicabanabar.com/entertainment/the-carousers-12/2026-12-14/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-14/",
+   "https://kikissandbar.com/events/jess-and-jill-12-14/",
+   "https://irishkevins.com/event/andrew-burleson-10/2026-12-14/",
+   "https://irishkevins.com/event/aaron-hudgins-12/2026-12-15/",
+   "https://irishkevins.com/event/tim-bradach-3/2026-12-15/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-15/"
   ],
-  "file": "probe-out/003_keyslivemusictonight.com.html"
+  "file": "probe-out/003_rockkeywest.com.html"
  },
  {
-  "url": "https://keyslivemusictonight.com/v/sloppy-joes",
-  "status": 200,
-  "finalUrl": "https://keyslivemusictonight.com/v/sloppy-joes",
-  "type": "text/html; charset=utf-8",
-  "bytes": 58507,
-  "title": "Sloppy Joe&#39;s Bar live music schedule · Key West, tonight and this week",
+  "url": "https://www.rockkeywest.com/key-west",
+  "status": 404,
+  "finalUrl": "https://www.rockkeywest.com/key-west/",
+  "type": "text/html",
+  "bytes": 702009,
+  "title": "Live Music Tonight in the Florida Keys | Rock Key West",
+  "ticketmaster": true,
   "ldEvents": true,
-  "ldCount": 40,
+  "ldCount": 207,
   "links": [
-   "https://keyslivemusictonight.com/v/sloppy-joes"
+   "https://wheremusiclives.net/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-12/",
+   "https://irishkevins.com/event/mylo-omaolain-9/2026-12-12/",
+   "https://www.loreleicabanabar.com/entertainment/abstract-radio-16/",
+   "https://hogfishbar.com/events",
+   "https://sundownerskeylargo.com/key-largo-milemarker104-bayside-sundowners-key-largo-live-music",
+   "https://irishkevins.com/event/irish-kevin-46/2026-12-12/",
+   "https://kikissandbar.com/events/giaco-pop-rock-12-12/",
+   "https://www.lateda.com/schedule",
+   "https://irishkevins.com/event/riptide-riot-2/2026-12-12/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-13/",
+   "https://irishkevins.com/event/oren-polak-9/2026-12-13/",
+   "https://www.loreleicabanabar.com/entertainment/steve-webb-2/2026-12-13/",
+   "https://irishkevins.com/event/mylo-omaolain-9/2026-12-13/",
+   "https://kikissandbar.com/events/circa-22-band-12-13/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-13/",
+   "https://irishkevins.com/event/aaron-hudgins-12/2026-12-14/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-14/",
+   "https://www.loreleicabanabar.com/entertainment/the-carousers-12/2026-12-14/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-14/",
+   "https://kikissandbar.com/events/jess-and-jill-12-14/",
+   "https://irishkevins.com/event/andrew-burleson-10/2026-12-14/",
+   "https://irishkevins.com/event/aaron-hudgins-12/2026-12-15/",
+   "https://irishkevins.com/event/tim-bradach-3/2026-12-15/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-15/"
   ],
-  "file": "probe-out/004_keyslivemusictonight.com.html"
- },
- {
-  "url": "https://keyslivemusictonight.com/v/green-parrot",
-  "status": 200,
-  "finalUrl": "https://keyslivemusictonight.com/v/green-parrot",
-  "type": "text/html; charset=utf-8",
-  "bytes": 36719,
-  "title": "Green Parrot Bar live music schedule · Key West, tonight and this week",
-  "ldEvents": true,
-  "ldCount": 22,
-  "links": [
-   "https://keyslivemusictonight.com/v/green-parrot"
-  ],
-  "file": "probe-out/005_keyslivemusictonight.com.html"
- },
- {
-  "url": "https://keyslivemusictonight.com/venues",
-  "status": 200,
-  "finalUrl": "https://keyslivemusictonight.com/venues",
-  "type": "text/html; charset=utf-8",
-  "bytes": 29510,
-  "title": "Live music venues in the Florida Keys: every bar with a stage",
-  "links": [
-   "https://keyslivemusictonight.com/venues",
-   "/v/rockhouse-live-key-west",
-   "/v/sunset-green-event-lawn-at-blue-flamingo-resort-formerly-24-"
-  ],
-  "file": "probe-out/006_keyslivemusictonight.com.html"
+  "file": "probe-out/004_rockkeywest.com.html"
  }
 ]
