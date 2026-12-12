@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1b2e">
+<title>DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour schedule · 1 upcoming gig in Key West</title>
+<meta name="description" content="DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour. Playing Key West Theater Wednesday.">
+<link rel="canonical" href="https://keyslivemusictonight.com/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="geo.region" content="US-FL"><meta name="geo.placename" content="Florida Keys, Monroe County, Florida"><meta property="og:locale" content="en_US">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Live Music Tonight · The Florida Keys">
+<meta property="og:title" content="DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour schedule · 1 upcoming gig in Key West"><meta property="og:description" content="DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour. Playing Key West Theater Wednesday."><meta property="og:url" content="https://keyslivemusictonight.com/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour">
+<meta property="og:image" content="https://keyslivemusictonight.com/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MusicGroup","name":"DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour","url":"https://keyslivemusictonight.com/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour","sameAs":[],"event":[{"@type":"MusicEvent","name":"DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour at Key West Theater","startDate":"2027-02-24T20:00:00-05:00","location":{"@type":"Place","name":"Key West Theater","url":"https://keyslivemusictonight.com/v/key-west-theater"},"performer":{"@type":"MusicGroup","name":"DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour"}}]}</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon-simple.svg">
+<link rel="stylesheet" href="/styles.css">
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-sZ5KFKN32AYXaau5AuTp2.js"></script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+</head>
+<body>
+<div class="hero">
+  <a class="back" href="/bands">‹ Bands</a>
+  <div style="display:flex;gap:14px;align-items:center">
+    <div id="photo"></div>
+    <div style="min-width:0"><div class="eyebrow" id="genre">Live music</div><h1 id="name">DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour</h1><div class="addr" id="home"></div></div>
+  </div>
+  <p id="bio" class="muted" style="margin:10px 0 0"></p>
+  <div class="actions" id="links"></div>
+</div>
+<main>
+  <h2 class="section-title">Upcoming gigs</h2>
+  <div id="list"><article class="gig"><div class="time">8pm<small>Wednesday, February 24</small></div><div><div class="act"><a href="/v/key-west-theater" style="color:inherit">Key West Theater</a></div><div class="venue">Key West</div></div><div class="meta"></div></article></div><section class="card muted" style="margin-top:12px;font-size:14px">This page was built from venue listings and has not been claimed yet. Are you DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour? Claim it free to add your photo, bio, links and booking contact, and to post your own gigs.</section>
+</main>
+<script type="module">
+import { api, $, esc, keysNow, prettyDate, dowName, fmtTime, tabbar } from '/app.js';
+tabbar('bands');
+const slug = location.pathname.split('/').pop();
+try {
+  const { artist: a, gigs } = await api(`/api/artists/${slug}`);
+  if (!/gig|live music/i.test(document.title)) document.title = `${a.name} · upcoming gigs in the Florida Keys`; // keep the server-rendered title
+  document.querySelector('#list + section.card.muted')?.remove(); // the crawler-facing claim note; the form below replaces it
+  $('#name').textContent = a.name; $('#genre').textContent = a.genre || 'Live music'; $('#home').textContent = a.hometown ? `Based in ${a.hometown}` : ''; $('#bio').textContent = a.bio || '';
+  $('#photo').innerHTML = a.photo_url ? `<img class="avatar" style="width:72px;height:72px" src="${esc(a.photo_url)}" alt="">` : `<div class="avatar ph" style="width:72px;height:72px;font-size:30px">${esc(a.name[0])}</div>`;
+  const L = [];
+  const link = (u, label) => u && L.push(`<a class="btn ghost sm" href="${esc(/^https?:/.test(u) ? u : 'https://' + u)}" target="_blank" rel="noopener">${label}</a>`);
+  link(a.website, 'Website'); link(a.instagram && (a.instagram.startsWith('http') ? a.instagram : 'https://instagram.com/' + a.instagram.replace(/^@/, '')), 'Instagram'); link(a.facebook, 'Facebook'); link(a.youtube, 'YouTube'); link(a.spotify, 'Spotify');
+  $('#links').innerHTML = L.join('');
+  // unclaimed page (built automatically from venue listings): let the musician claim it with an emailed code
+  if (!a.claimed) {
+    const c = document.createElement('section'); c.className = 'card'; c.id = 'claim'; c.style.marginTop = '12px';
+    c.innerHTML = `<h2 style="font-size:18px;margin:0 0 6px">Are you ${esc(a.name)}?</h2><p class="muted" style="margin:0 0 10px">This page was built from venue listings. Claim it to add your photo, bio, links and a booking contact, post your own gigs, and fix anything that's wrong. Free, always.</p>
+      <div id="claim1" style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="claimEmail" type="email" placeholder="Your email" style="flex:1;min-width:200px"><button class="btn sm" id="claimGo">Send me a code</button></div>
+      <div id="claim2" class="hide" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="in" id="claimCode" inputmode="numeric" placeholder="6-digit code" style="flex:1;min-width:140px"><button class="btn sm" id="claimVerify">Claim my page</button></div>
+      <p class="muted" id="claimMsg" style="font-size:13px;margin:8px 0 0"></p>`;
+    document.querySelector('main').prepend(c);
+    const msg = t => { $('#claimMsg').textContent = t; };
+    $('#claimGo').onclick = async () => { try { const r = await api(`/api/artists/${slug}/claim`, { method: 'POST', body: { email: $('#claimEmail').value.trim() } }); msg(`Code sent to ${r.sent_to}. Check your inbox (and spam).`); $('#claim2').classList.remove('hide'); } catch (e) { msg(e.message); } };
+    $('#claimVerify').onclick = async () => { try { const r = await api(`/api/artists/${slug}/claim/verify`, { method: 'POST', body: { code: $('#claimCode').value.trim() } }); c.innerHTML = `<h2 style="font-size:18px;margin:0 0 6px">It's yours. 🎉</h2><p class="muted">Your private posting link is below. Save it; it's how you edit this page and post gigs.</p><p><a class="btn" href="${esc(r.post_url)}">Open my posting board</a></p><p class="muted" style="font-size:13px;word-break:break-all">${esc(r.post_url)}</p>`; } catch (e) { msg(e.message); } };
+  }
+  // contact / hire form: goes to the musician (if we have their email) with a copy to us; saved as a lead either way
+  const cf = document.createElement('section'); cf.className = 'card'; cf.id = 'contact'; cf.style.marginTop = '12px';
+  cf.innerHTML = `<h2 style="font-size:18px;margin:0 0 6px">Contact ${esc(a.name)}</h2><p class="muted" style="margin:0 0 10px">Hire them for a wedding, party or event, or just ask a question. Your message goes straight to them and they reply to you.</p>
+    <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr">
+      <select class="in" id="cKind"><option value="hire">I want to hire them</option><option value="info">I have a question</option><option value="other">Something else</option></select>
+      <input class="in" id="cDate" type="date" title="Event date (optional)">
+      <input class="in" id="cName" placeholder="Your name">
+      <input class="in" id="cEmail" type="email" placeholder="Your email *">
+      <input class="in" id="cPhone" placeholder="Your phone (optional)">
+      <input class="in" id="cTown" placeholder="Where (Key West, Islamorada…)">
+    </div>
+    <textarea class="in" id="cMsg" rows="3" placeholder="What do you have in mind? Date, place, how long, what kind of music…" style="margin-top:8px;width:100%"></textarea>
+    <input id="cHoney" name="website_confirm" style="display:none" tabindex="-1" autocomplete="off">
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn sm" id="cSend">Send message</button><span class="muted" id="cMsgOut" style="font-size:13px"></span></div>`;
+  document.querySelector('main').appendChild(cf);
+  $('#cSend').onclick = async () => {
+    const body = { kind: $('#cKind').value, name: $('#cName').value.trim(), email: $('#cEmail').value.trim(), phone: $('#cPhone').value.trim(), town: $('#cTown').value.trim(), event_date: $('#cDate').value, message: $('#cMsg').value.trim(), website_confirm: $('#cHoney').value };
+    $('#cSend').disabled = true;
+    try { const r = await api(`/api/artists/${slug}/contact`, { method: 'POST', body }); cf.innerHTML = `<h2 style="font-size:18px;margin:0 0 6px">Message sent</h2><p class="muted">${esc(r.note)}</p>`; }
+    catch (e) { $('#cMsgOut').textContent = e.message; $('#cSend').disabled = false; }
+  };
+  const today = keysNow().date;
+  $('#list').innerHTML = gigs.map(g => `<a class="gig" href="/v/${esc(g.venue_slug)}">
+    <div class="time">${g.start_time ? fmtTime(g.start_time) : '—'}<small>${g.date === today ? 'Tonight' : dowName(g.date) + ' ' + prettyDate(g.date)}</small></div>
+    <div><div class="act">${esc(g.venue_name)}</div><div class="venue">${esc(g.town)}${g.note ? ' · ' + esc(g.note) : ''}</div></div><div class="meta">›</div></a>`).join('') || '<div class="empty"><b>No gigs posted yet</b>Check back soon.</div>';
+} catch (e) { $('#list').innerHTML = `<div class="empty"><b>Artist not found</b>${esc(e.message)}</div>`; }
+</script>
+</body>
+</html>

@@ -1,497 +1,306 @@
 [
  {
-  "url": "https://calendar.google.com/calendar/ical/f7e6ccd58e61be3daa7c56b5e55bc4a39cabd41747e68f805d7e6759f597a68a%40group.calendar.google.com/public/basic.ics",
-  "robots": "disallowed"
- },
- {
-  "url": "https://events.sloppyjoes.com/",
+  "url": "https://keyslivemusictonight.com/",
   "status": 200,
-  "finalUrl": "https://events.sloppyjoes.com/month",
+  "finalUrl": "https://keyslivemusictonight.com/",
   "type": "text/html; charset=utf-8",
-  "bytes": 301037,
-  "title": "SJ Daily Music Calendar",
-  "timely": "timely",
+  "bytes": 122780,
+  "title": "Live music in the Florida Keys tonight: who&#39;s playing, Key West to Key Largo",
+  "ldEvents": true,
+  "ldCount": 51,
   "links": [
-   "/5.4.5/events.sloppyjoes.com",
-   "https://events.sloppyjoes.com/month"
+   "https://keyslivemusictonight.com/"
   ],
-  "file": "probe-out/001_events.sloppyjoes.com.html"
+  "file": "probe-out/001_keyslivemusictonight.com.html"
  },
  {
-  "url": "https://events.sloppyjoes.com/5.4.5/events.sloppyjoes.com",
+  "url": "https://keyslivemusictonight.com/bands",
   "status": 200,
-  "finalUrl": "https://events.sloppyjoes.com/5.4.5/month",
+  "finalUrl": "https://keyslivemusictonight.com/bands",
   "type": "text/html; charset=utf-8",
-  "bytes": 301051,
-  "title": "SJ Daily Music Calendar",
-  "timely": "timely",
+  "bytes": 83107,
+  "title": "Bands and musicians playing the Florida Keys",
   "links": [
-   "/5.4.5/events.sloppyjoes.com",
-   "https://events.sloppyjoes.com/month"
+   "https://keyslivemusictonight.com/bands",
+   "/a/classic-seger-bob-segers-greatest-hits-live-6pm",
+   "/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour",
+   "/a/holiday-boat-parade-with-abstract-radio-live",
+   "/a/jump-americas-van-halen-experience-hits-vs-deep-cuts-tour",
+   "/a/merry-christmas-circa-22-band-live",
+   "/a/pete-yorn-solo-acoustic-25th-anniversary-of-musicforthemorni",
+   "/a/private-event-backyard-bar-closed",
+   "/a/the-6th-annual-iggies-key-west-music-awards",
+   "/a/the-robert-cray-band-all-over-again-tour-2027",
+   "/a/the-wailers-exodus-2027-world-tour-album-of-the-century",
+   "/a/thunder-from-down-under-unleashed-world-tour",
+   "/a/tom-papa-live",
+   "/a/merry-christmas-amigos-live",
+   "/a/a-night-of-music-honoring-al-nelson",
+   "/a/devon-spaulding-music",
+   "/a/dusty-slay-the-neighborhood-guy-tour",
+   "/a/holiday-historic-inn-tours"
   ],
-  "file": "probe-out/002_events.sloppyjoes.com.html"
+  "file": "probe-out/002_keyslivemusictonight.com.html"
  },
  {
-  "url": "https://events.sloppyjoes.com/month",
+  "url": "https://keyslivemusictonight.com/a/classic-seger-bob-segers-greatest-hits-live-6pm",
   "status": 200,
-  "finalUrl": "https://events.sloppyjoes.com/month",
+  "finalUrl": "https://keyslivemusictonight.com/a/classic-seger-bob-segers-greatest-hits-live-6pm",
   "type": "text/html; charset=utf-8",
-  "bytes": 301037,
-  "title": "SJ Daily Music Calendar",
-  "timely": "timely",
+  "bytes": 10834,
+  "title": "Classic Seger: Bob Seger&#39;s Greatest Hits Live schedule · 2 upcoming gigs in Key West",
+  "ldEvents": true,
+  "ldCount": 2,
   "links": [
-   "/5.4.5/events.sloppyjoes.com",
-   "https://events.sloppyjoes.com/month"
+   "https://keyslivemusictonight.com/a/classic-seger-bob-segers-greatest-hits-live-6pm"
   ],
-  "file": "probe-out/003_events.sloppyjoes.com.html"
+  "file": "probe-out/003_keyslivemusictonight.com.html"
  },
  {
-  "url": "https://events.sloppyjoes.com/embed.js",
+  "url": "https://keyslivemusictonight.com/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour",
   "status": 200,
-  "finalUrl": "https://events.sloppyjoes.com/embed.js",
-  "type": "text/javascript",
-  "bytes": 25116,
-  "timely": "timely",
-  "file": "probe-out/004_events.sloppyjoes.com.html"
- },
- {
-  "url": "https://core.service.elfsight.com/p/boot/?page=https%3A%2F%2Fgreenparrot.com%2Fkey-west-live-music&w=5973ebdd-dc35-4ffa-aa30-4fb4a705fc6f",
-  "status": 200,
-  "finalUrl": "https://core.service.elfsight.com/p/boot/?page=https%3A%2F%2Fgreenparrot.com%2Fkey-west-live-music&w=5973ebdd-dc35-4ffa-aa30-4fb4a705fc6f",
-  "type": "application/json; charset=utf-8",
-  "bytes": 16621,
-  "file": "probe-out/005_core.service.elfsight.com.json"
- },
- {
-  "url": "https://nicknormanmusic.com/tour",
-  "status": 200,
-  "finalUrl": "https://www.nicknormanmusic.com/tour",
-  "type": "text/html;charset=utf-8",
-  "bytes": 131719,
-  "title": "Tour &mdash; Nick Norman",
-  "squarespace": "static1.squarespace.com",
-  "botCheck": "captcha",
-  "links": [
-   "https://www.nicknormanmusic.com/tour",
-   "https://nicknormanmusic.com/tour",
-   "https://nicknormanmusic.com/news",
-   "https://www.instagram.com/nicknormanmusic/",
-   "https://www.facebook.com/nicknormanmusic",
-   "https://twitter.com/nicknormanmusic"
-  ],
-  "file": "probe-out/006_nicknormanmusic.com.html"
- },
- {
-  "url": "https://www.nicknormanmusic.com/tour",
-  "status": 200,
-  "finalUrl": "https://www.nicknormanmusic.com/tour",
-  "type": "text/html;charset=utf-8",
-  "bytes": 131719,
-  "title": "Tour &mdash; Nick Norman",
-  "squarespace": "static1.squarespace.com",
-  "botCheck": "captcha",
-  "links": [
-   "https://www.nicknormanmusic.com/tour",
-   "https://nicknormanmusic.com/tour",
-   "https://nicknormanmusic.com/news",
-   "https://www.instagram.com/nicknormanmusic/",
-   "https://www.facebook.com/nicknormanmusic",
-   "https://twitter.com/nicknormanmusic"
-  ],
-  "file": "probe-out/007_nicknormanmusic.com.html"
- },
- {
-  "url": "https://nicknormanmusic.com/tour?format=json",
-  "robots": "disallowed"
- },
- {
-  "url": "https://tikihousekw.com/music?format=json",
-  "robots": "disallowed"
- },
- {
-  "url": "https://firstflightkw.com/events?format=json",
-  "robots": "disallowed"
- },
- {
-  "url": "https://www.lateda.com/schedule?format=json",
-  "robots": "disallowed"
- },
- {
-  "url": "https://www.songkick.com/metro-areas/84661-us-key-west?page=2",
-  "status": 200,
-  "finalUrl": "https://www.songkick.com/metro-areas/84661-us-key-west?page=2",
+  "finalUrl": "https://keyslivemusictonight.com/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour",
   "type": "text/html; charset=utf-8",
-  "bytes": 126000,
-  "title": "Key West Concerts, Festivals, Tickets &amp; Tour Dates 2026 &amp; 2027 – Songkick",
+  "bytes": 10252,
+  "title": "DMTB: The Dave Matthews Tribute Band- Burnin’ One Tour schedule · 1 upcoming gig in Key West",
   "ldEvents": true,
-  "ldCount": 22,
+  "ldCount": 1,
   "links": [
-   "//tourbox.songkick.com/?utm_medium=referral&amp;utm_source=songkick.com&amp;utm_campaign=visitor",
-   "//tourbox.songkick.com/?utm_medium=referral&amp;utm_source=songkick.com&amp;utm_campaign=nav-tourbox-upsell-visitor",
-   "/live-stream-concerts",
-   "//tourbox.songkick.com/?utm_medium=referral&amp;utm_source=songkick.com&amp;utm_campaign=tourboxforartists"
+   "https://keyslivemusictonight.com/a/dmtb-the-dave-matthews-tribute-band-burnin-one-tour"
   ],
-  "file": "probe-out/008_songkick.com.html"
+  "file": "probe-out/004_keyslivemusictonight.com.html"
  },
  {
-  "url": "https://www.songkick.com/live-stream-concerts",
+  "url": "https://keyslivemusictonight.com/a/holiday-boat-parade-with-abstract-radio-live",
   "status": 200,
-  "finalUrl": "https://www.songkick.com/live-stream-concerts",
+  "finalUrl": "https://keyslivemusictonight.com/a/holiday-boat-parade-with-abstract-radio-live",
   "type": "text/html; charset=utf-8",
-  "bytes": 79366,
-  "title": "Live Stream Concerts - All Upcoming Virtual Concerts | Songkick",
+  "bytes": 10225,
+  "title": "Holiday Boat Parade With Abstract Radio Live schedule · 1 upcoming gig in the Lower Keys",
   "ldEvents": true,
-  "ldCount": 19,
+  "ldCount": 1,
   "links": [
-   "//assets.sk-static.com/assets/stylesheets/scss/live-stream-concerts-QF32SB4I.css",
-   "https://www.songkick.com/live-stream-concerts",
-   "//tourbox.songkick.com/?utm_medium=referral&amp;utm_source=songkick.com&amp;utm_campaign=visitor",
-   "//tourbox.songkick.com/?utm_medium=referral&amp;utm_source=songkick.com&amp;utm_campaign=nav-tourbox-upsell-visitor",
-   "https://accounts.songkick.com/signup/new?source_product=skweb&amp;login_success_url=https%3A%2F%2Fwww.songkick.com%2Flive-stream-concerts&amp;locale=en",
-   "https://accounts.songkick.com/session/new?source_product=skweb&amp;login_success_url=https%3A%2F%2Fwww.songkick.com%2Flive-stream-concerts&amp;locale=en",
-   "/live-stream-concerts",
-   "/live-stream-concerts/43569177-ariana-grande",
-   "/live-stream-concerts/43458353-dorian-wallace",
-   "/live-stream-concerts/43360261-machine-command",
-   "/live-stream-concerts/43565613-jim-brickman",
-   "/live-stream-concerts/43552636-david-cook",
-   "/live-stream-concerts/43549033-ftp-dre",
-   "/live-stream-concerts/43558592-craig-cardiff",
-   "/live-stream-concerts/43443267-harp-twins",
-   "/live-stream-concerts/43261697-kingdonsavage",
-   "/live-stream-concerts/43445266-iona-fyfe",
-   "/live-stream-concerts/43556663-moken",
-   "/live-stream-concerts/43563333-straight-no-chaser",
-   "/live-stream-concerts/43558593-craig-cardiff",
-   "/live-stream-concerts/43552637-david-cook",
-   "/live-stream-concerts/43554513-ann-hampton-callaway",
-   "/live-stream-concerts/43557185-chuck-negron",
-   "/live-stream-concerts/43571612-david-kushner",
-   "/live-stream-concerts/43375280-t-byron-k"
+   "https://keyslivemusictonight.com/a/holiday-boat-parade-with-abstract-radio-live"
   ],
-  "file": "probe-out/009_songkick.com.html"
+  "file": "probe-out/005_keyslivemusictonight.com.html"
  },
  {
-  "url": "https://www.songkick.com/metro-areas/84661-us-key-west?page=3",
-  "status": 406,
-  "finalUrl": "https://www.songkick.com/metro-areas/84661-us-key-west?page=3",
-  "type": "text/html; charset=utf-8",
-  "bytes": 0,
-  "file": "probe-out/010_songkick.com.html"
- },
- {
-  "url": "https://allevents.in/key-west/live-music?page=2",
+  "url": "https://www.rockkeywest.com/",
   "status": 200,
-  "finalUrl": "https://allevents.in/key-west/live-music?page=2",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 420567,
-  "title": "Live Music in Key West | Gigs, Bands &amp; Nights Out",
-  "ldEvents": true,
-  "ldCount": 11,
-  "links": [
-   "https://allevents.in/key-west/live-music",
-   "android-app://com.amitech.allevents/http/allevents.in/key+west/live-music",
-   "//allevents.in/css/vue-select.css",
-   "https://allevents.in/css/fonts/inter-regular.woff2",
-   "https://allevents.in/css/fonts/inter-medium.woff2",
-   "https://allevents.in/css/fonts/inter-semibold.woff2",
-   "https://allevents.in/css/fonts/inter-bold.woff2",
-   "https://allevents.in/css/fontawesome/font/fontawesome.woff?v=1.1.13",
-   "//allevents.in/css/combined-eventlist.css?v=v11796992106v11796992106&vec=v11796820754",
-   "https://allevents.in/css/font-awesome-ie7.min.css",
-   "https://allevents.in/css/ie.css",
-   "//allevents.in/manifest.json",
-   "//allevents.in/img/favicon.ico",
-   "//allevents.in/img/safari-pinned-tab.svg",
-   "https://allevents.in/img/apple-touch-icon.png",
-   "https://allevents.in/img/favicon-32x32.png",
-   "https://allevents.in/img/favicon-16x16.png",
-   "https://allevents.in/css/event-card-v2.css?v=3.1",
-   "https://allevents.in/key-west/live-music?page=1",
-   "https://allevents.in/key-west",
-   "https://allevents.in/manage/create.php?ref=topbar-dropdown",
-   "https://allevents.in/manage/manage-events.php?ref=topbar-dropdown",
-   "https://allevents.in/app?ref=topbar-dropdown&utm_source=allevents&utm_medium=topbar&utm_campaign=topbar_get_app&utm_content=topbar-dropdown&ct=topbar-dropdown",
-   "https://allevents.in/pages/support?ref=topbar-dropdown",
-   "https://allevents.in/manage/create.php?ref=eventlist-topbar"
-  ],
-  "file": "probe-out/011_allevents.in.html"
- },
- {
-  "url": "https://allevents.in/key-west/live-music",
-  "status": 200,
-  "finalUrl": "https://allevents.in/key-west/live-music",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 435462,
-  "title": "Live Music in Key West | Gigs, Bands &amp; Nights Out",
-  "ldEvents": true,
-  "ldCount": 13,
-  "links": [
-   "https://allevents.in/key-west/live-music",
-   "android-app://com.amitech.allevents/http/allevents.in/key+west/live-music",
-   "//allevents.in/css/vue-select.css",
-   "https://allevents.in/css/fonts/inter-regular.woff2",
-   "https://allevents.in/css/fonts/inter-medium.woff2",
-   "https://allevents.in/css/fonts/inter-semibold.woff2",
-   "https://allevents.in/css/fonts/inter-bold.woff2",
-   "https://allevents.in/css/fontawesome/font/fontawesome.woff?v=1.1.13",
-   "//allevents.in/css/combined-eventlist.css?v=v11796992106v11796992106&vec=v11796820754",
-   "https://allevents.in/css/font-awesome-ie7.min.css",
-   "https://allevents.in/css/ie.css",
-   "//allevents.in/manifest.json",
-   "//allevents.in/img/favicon.ico",
-   "//allevents.in/img/safari-pinned-tab.svg",
-   "https://allevents.in/img/apple-touch-icon.png",
-   "https://allevents.in/img/favicon-32x32.png",
-   "https://allevents.in/img/favicon-16x16.png",
-   "https://allevents.in/css/event-card-v2.css?v=3.1",
-   "https://allevents.in/key-west",
-   "https://allevents.in/manage/create.php?ref=topbar-dropdown",
-   "https://allevents.in/manage/manage-events.php?ref=topbar-dropdown",
-   "https://allevents.in/app?ref=topbar-dropdown&utm_source=allevents&utm_medium=topbar&utm_campaign=topbar_get_app&utm_content=topbar-dropdown&ct=topbar-dropdown",
-   "https://allevents.in/pages/support?ref=topbar-dropdown",
-   "https://allevents.in/manage/create.php?ref=eventlist-topbar",
-   "https://allevents.in/recommended?ref=eventlist-topbar"
-  ],
-  "file": "probe-out/012_allevents.in.html"
- },
- {
-  "url": "https://allevents.in/css/vue-select.css",
-  "status": 200,
-  "finalUrl": "https://allevents.in/css/vue-select.css",
-  "type": "text/css",
-  "bytes": 4995,
-  "file": "probe-out/013_allevents.in.html"
- },
- {
-  "url": "https://allevents.in/css/fonts/inter-regular.woff2",
-  "status": 200,
-  "finalUrl": "https://allevents.in/css/fonts/inter-regular.woff2",
-  "type": "application/octet-stream",
-  "bytes": 105305,
-  "file": "probe-out/014_allevents.in.html"
- },
- {
-  "url": "https://www.hogfishbar.com/events?page=2",
-  "status": 200,
-  "finalUrl": "https://www.hogfishbar.com/events?page=2",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 51073,
-  "title": "Live Music &amp; Events | Hogfish Bar &amp; Grill Key West",
-  "ldEvents": true,
-  "ldCount": 6,
-  "links": [
-   "https://www.hogfishbar.com/events",
-   "/events",
-   "https://www.facebook.com/kimjademusic/",
-   "https://www.instagram.com/kimjademusic/?hl=en",
-   "https://www.facebook.com/p/Lance-Taylor-Music-100058721781438/"
-  ],
-  "file": "probe-out/015_hogfishbar.com.html"
- },
- {
-  "url": "https://www.hogfishbar.com/events",
-  "status": 200,
-  "finalUrl": "https://www.hogfishbar.com/events",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 51073,
-  "title": "Live Music &amp; Events | Hogfish Bar &amp; Grill Key West",
-  "ldEvents": true,
-  "ldCount": 6,
-  "links": [
-   "https://www.hogfishbar.com/events",
-   "/events",
-   "https://www.facebook.com/kimjademusic/",
-   "https://www.instagram.com/kimjademusic/?hl=en",
-   "https://www.facebook.com/p/Lance-Taylor-Music-100058721781438/"
-  ],
-  "file": "probe-out/016_hogfishbar.com.html"
- },
- {
-  "url": "https://www.hankskeywest.com/",
-  "status": 200,
-  "finalUrl": "https://www.hankskeywest.com/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 173824,
-  "title": "Hank&#039;s Hair of the Dog Saloon - Hank&#039;s Hair of the Dog Saloon Key West",
-  "links": [
-   "https://www.hankskeywest.com/calendar-of-events/",
-   "https://www.hankskeywest.com/private-events/",
-   "https://www.hankskeywest.com/wp-content/uploads/21_9-Events.jpg",
-   "https://www.hankskeywest.com/wp-content/uploads/4_3-Nightly-Music-at-Hanks.jpg",
-   "https://www.hankskeywest.com/wp-content/uploads/21_9-Private-Event.jpg"
-  ],
-  "file": "probe-out/017_hankskeywest.com.html"
- },
- {
-  "url": "https://www.hankskeywest.com/calendar-of-events/",
-  "status": 200,
-  "finalUrl": "https://www.hankskeywest.com/calendar-of-events/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 151605,
-  "title": "Events - Hank&#039;s Hair of the Dog Saloon Key West",
-  "elfsight": "03f84b62-e88e-4c7d-a854-258767db7791",
-  "links": [
-   "https://www.hankskeywest.com/calendar-of-events/",
-   "https://www.hankskeywest.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.hankskeywest.com%2Fcalendar-of-events%2F",
-   "https://www.hankskeywest.com/private-events/"
-  ],
-  "file": "probe-out/018_hankskeywest.com.html"
- },
- {
-  "url": "https://www.hankskeywest.com/private-events/",
-  "status": 200,
-  "finalUrl": "https://www.hankskeywest.com/private-events/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 201039,
-  "title": "Private Events - Hank&#039;s Hair of the Dog Saloon Key West",
-  "links": [
-   "https://www.hankskeywest.com/private-events/",
-   "https://www.hankskeywest.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.hankskeywest.com%2Fprivate-events%2F",
-   "https://www.hankskeywest.com/calendar-of-events/"
-  ],
-  "file": "probe-out/019_hankskeywest.com.html"
- },
- {
-  "url": "https://www.hankskeywest.com/wp-content/uploads/21_9-Events.jpg",
-  "status": 200,
-  "finalUrl": "https://www.hankskeywest.com/wp-content/uploads/21_9-Events.jpg",
-  "type": "image/jpeg",
-  "bytes": 587352,
-  "file": "probe-out/020_hankskeywest.com.html"
- },
- {
-  "url": "https://www.hankskeywest.com/wp-content/uploads/4_3-Nightly-Music-at-Hanks.jpg",
-  "status": 200,
-  "finalUrl": "https://www.hankskeywest.com/wp-content/uploads/4_3-Nightly-Music-at-Hanks.jpg",
-  "type": "image/jpeg",
-  "bytes": 122830,
-  "file": "probe-out/021_hankskeywest.com.html"
- },
- {
-  "url": "https://hankshairofthedogsaloon.com/",
-  "status": 200,
-  "finalUrl": "https://hankshairofthedogsaloon.com/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 22319,
-  "title": "Coming-Soon - HANKS HAIR OF THE DOG SALOON",
-  "file": "probe-out/022_hankshairofthedogsaloon.com.html"
- },
- {
-  "url": "https://www.ramsheadsouthernmost.com/",
-  "status": 200,
-  "finalUrl": "https://ramsheadsouthernmost.com/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 79172,
-  "title": "Rams Head Southernmost",
-  "mec": true,
-  "links": [
-   "https://ramsheadsouthernmost.com/livemusic-events/"
-  ],
-  "file": "probe-out/023_ramsheadsouthernmost.com.html"
- },
- {
-  "url": "https://ramsheadsouthernmost.com/livemusic-events/",
-  "status": 200,
-  "finalUrl": "https://ramsheadsouthernmost.com/livemusic-events/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 50860,
-  "title": "LIVE MUSIC &#038; EVENTS &#8211; Rams Head Southernmost",
-  "mec": true,
-  "links": [
-   "https://ramsheadsouthernmost.com/livemusic-events/",
-   "https://ramsheadsouthernmost.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Framsheadsouthernmost.com%2Flivemusic-events%2F"
-  ],
-  "file": "probe-out/024_ramsheadsouthernmost.com.html"
- },
- {
-  "url": "https://www.durtyharrys.com/",
-  "error": "ENOTFOUND"
- },
- {
-  "url": "https://www.ricksdurtyharrys.com/",
-  "error": "ENOTFOUND"
- },
- {
-  "url": "https://www.keywesthotel.com/",
-  "status": 200,
-  "finalUrl": "https://www.keywesthotel.com/",
+  "finalUrl": "https://www.rockkeywest.com/",
   "type": "text/html",
-  "bytes": 114,
-  "file": "probe-out/025_keywesthotel.com.html"
- },
- {
-  "url": "https://www.thesainthotelkeywest.com/",
-  "error": "ERR_TLS_CERT_ALTNAME_INVALID"
- },
- {
-  "url": "https://www.surlysirensaloon.com/",
-  "status": 200,
-  "finalUrl": "https://www.surlysirensaloon.com/",
-  "type": "text/html; charset=UTF-8",
-  "bytes": 686644,
-  "title": "Surly Siren Saloon | Bar | 308 Front Street, Key West, FL, USA",
-  "boomte": "boomte.ch",
-  "wix": "wixstatic",
-  "botCheck": "captcha",
-  "file": "probe-out/026_surlysirensaloon.com.html"
- },
- {
-  "url": "https://www.oldsailorbar.com/",
-  "error": "ENOTFOUND"
- },
- {
-  "url": "https://www.tipsyroosterkeywest.com/",
-  "error": "ENOTFOUND"
- },
- {
-  "url": "https://www.macsplacekw.com/",
-  "error": "ECONNRESET"
- },
- {
-  "url": "https://www.bullkeywest.com/",
-  "status": 200,
-  "finalUrl": "https://bullkeywest.com/",
-  "type": "text/html;charset=utf-8",
-  "bytes": 133754,
-  "title": "The Bull &amp; Whistle Bar",
-  "elfsight": "6d6fcbd4-9470-46c3-ac77-eba5498c1cd0",
-  "squarespace": "static1.squarespace.com",
-  "botCheck": "captcha",
+  "bytes": 702009,
+  "title": "Live Music Tonight in the Florida Keys | Rock Key West",
+  "ticketmaster": true,
+  "ldEvents": true,
+  "ldCount": 207,
   "links": [
-   "/entertainment"
+   "https://wheremusiclives.net/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-12/",
+   "https://irishkevins.com/event/mylo-omaolain-9/2026-12-12/",
+   "https://www.loreleicabanabar.com/entertainment/abstract-radio-16/",
+   "https://hogfishbar.com/events",
+   "https://sundownerskeylargo.com/key-largo-milemarker104-bayside-sundowners-key-largo-live-music",
+   "https://irishkevins.com/event/irish-kevin-46/2026-12-12/",
+   "https://kikissandbar.com/events/giaco-pop-rock-12-12/",
+   "https://www.lateda.com/schedule",
+   "https://irishkevins.com/event/riptide-riot-2/2026-12-12/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-13/",
+   "https://irishkevins.com/event/oren-polak-9/2026-12-13/",
+   "https://www.loreleicabanabar.com/entertainment/steve-webb-2/2026-12-13/",
+   "https://irishkevins.com/event/mylo-omaolain-9/2026-12-13/",
+   "https://kikissandbar.com/events/circa-22-band-12-13/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-13/",
+   "https://irishkevins.com/event/aaron-hudgins-12/2026-12-14/",
+   "https://irishkevins.com/event/jeff-harris-8/2026-12-14/",
+   "https://www.loreleicabanabar.com/entertainment/the-carousers-12/2026-12-14/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-14/",
+   "https://kikissandbar.com/events/jess-and-jill-12-14/",
+   "https://irishkevins.com/event/andrew-burleson-10/2026-12-14/",
+   "https://irishkevins.com/event/aaron-hudgins-12/2026-12-15/",
+   "https://irishkevins.com/event/tim-bradach-3/2026-12-15/",
+   "https://irishkevins.com/event/ny-pauly-39/2026-12-15/"
   ],
-  "file": "probe-out/027_bullkeywest.com.html"
+  "file": "probe-out/006_rockkeywest.com.html"
  },
  {
-  "url": "https://bullkeywest.com/entertainment",
+  "url": "https://www.keywestconcierge.com/live-music-calendar/",
   "status": 200,
-  "finalUrl": "https://bullkeywest.com/entertainment",
-  "type": "text/html;charset=utf-8",
-  "bytes": 227450,
-  "title": "Entertainment &mdash; The Bull &amp; Whistle Bar",
-  "squarespace": "static1.squarespace.com",
-  "botCheck": "captcha",
-  "links": [
-   "https://bullkeywest.com/entertainment",
-   "https://bullkeywest.com/entertainment?format=rss",
-   "/entertainment",
-   "https://www.instagram.com/drewbear_music/",
-   "https://www.mckennacarlsonmusic.com/",
-   "https://www.instagram.com/jkleinmusic/"
-  ],
-  "file": "probe-out/028_bullkeywest.com.html"
- },
- {
-  "url": "https://www.theperryhotels.com/key-west",
-  "status": 404,
-  "finalUrl": "https://www.perryhotelnaples.com/key-west",
+  "finalUrl": "https://www.keywestconcierge.com/live-music-calendar/",
   "type": "text/html; charset=utf-8",
-  "bytes": 24035,
-  "title": "Not Found",
+  "bytes": 22905,
+  "title": "Live Music Calendar for Bars in Key West",
   "links": [
-   "/group-events"
+   "https://www.keywestconcierge.com/live-music-calendar/",
+   "/tours/",
+   "/events/",
+   "/live-music-calendar/",
+   "/live-entertainment-calendar/",
+   "/live-music-calendar/?date=2026-12-13",
+   "/live-music-calendar/?date=2026-12-14",
+   "/live-music-calendar/?date=2026-12-15",
+   "/live-music-calendar/?date=2026-12-16",
+   "/live-music-calendar/?date=2026-12-17",
+   "/live-music-calendar/?date=2026-12-18",
+   "/live-music-calendar/?date=2026-12-19",
+   "/live-music-calendar/?date=2026-12-20",
+   "/live-music-calendar/?date=2026-12-21",
+   "https://www.facebook.com/KeyWestTourist/"
   ],
-  "file": "probe-out/029_theperryhotels.com.html"
+  "file": "probe-out/007_keywestconcierge.com.html"
+ },
+ {
+  "url": "https://www.keywestconcierge.com/tours/",
+  "status": 200,
+  "finalUrl": "https://www.keywestconcierge.com/tours/",
+  "type": "text/html; charset=utf-8",
+  "bytes": 29851,
+  "title": "Key West Tours | Sightseeing, Air, Eco Tours, Watersports &amp; More",
+  "links": [
+   "https://www.keywestconcierge.com/tours/",
+   "/tours/",
+   "/events/",
+   "/live-music-calendar/",
+   "/tours/conch-tour-train/",
+   "/tours/jimmy-buffett-tour/",
+   "/tours/casual-monday-charters/",
+   "/tours/hemingway-distillery/",
+   "/tours/bone-island-haunted-pub-crawl-ghost-tour/",
+   "/tours/eat-drink-discover-key-west/",
+   "/tours/fly-key-west-helicopter-tours/",
+   "/tours/ghost-city-tours-key-west/",
+   "/tours/key-lime-bike-tours/",
+   "/tours/key-west-ghost-mysteries-tour/",
+   "/tours/key-west-ghost-hunt/",
+   "/tours/key-west-home-tours/",
+   "/tours/key-west-seaplane-adventures/",
+   "/tours/lloyds-tropical-bike-tour/",
+   "/tours/night-kayak-key-west/",
+   "/tours/old-town-literary-walking-tour/",
+   "/tours/old-town-trolley/",
+   "/tours/key-west-scavenger-hunt/",
+   "/tours/yankee-freedom-dry-tortugas-ferry/",
+   "/tours/key-west-food-tours/",
+   "/tours/key-west-history-and-culture-southernmost-walking-tour/"
+  ],
+  "file": "probe-out/008_keywestconcierge.com.html"
+ },
+ {
+  "url": "https://www.keywestconcierge.com/events/",
+  "status": 200,
+  "finalUrl": "https://www.keywestconcierge.com/events/",
+  "type": "text/html; charset=utf-8",
+  "bytes": 44331,
+  "title": "Key West Events Calendar | Festivals, Concerts & Things To Do",
+  "links": [
+   "https://www.keywestconcierge.com/events/",
+   "/tours/",
+   "/events/",
+   "/live-music-calendar/",
+   "/events/its-a-wonderful-life-a-live-radio-play/",
+   "/events/shooting-star/",
+   "/events/a-positive-step-5k-rudolph-red-nose-run/",
+   "/events/the-broken-hearts-a-tribute-to-tom-petty-the-heartbreakers/",
+   "/events/key-west-tri-conch-republic-triathlon/",
+   "/events/walk-on-white-december-2026/",
+   "/events/new-years-eve-conch-shell-drop-at-sloppy-joes/",
+   "/events/keller-williams-trio-featuring-gibb-droll-jason-hann/",
+   "/events/key-west-literary-seminar/",
+   "/events/blanche-and-beyond-spotlight-series/",
+   "/events/jim-messina/",
+   "/events/key-west-half-marathon-5k/",
+   "/events/kashd-out-w-a-mac-the-height/",
+   "/events/southernmost-regatta/",
+   "/events/dracula-a-comedy-of-terrors/",
+   "/events/yacht-rock-revue-primetime/",
+   "/events/the-phil-collins-experience/",
+   "/events/kelly-mcgillis-classic/",
+   "/events/walk-on-white-january-2027/",
+   "/events/tom-papa-live/",
+   "/events/key-west-food-wine-festival/"
+  ],
+  "file": "probe-out/009_keywestconcierge.com.html"
+ },
+ {
+  "url": "https://www.oceankey.com/calendar",
+  "status": 200,
+  "finalUrl": "https://www.oceankey.com/events/",
+  "type": "text/html; charset=utf-8",
+  "bytes": 1195708,
+  "title": "Key West Events Calendar | Ocean Key Resort &amp; Spa",
+  "botCheck": "captcha",
+  "links": [
+   "https://www.oceankey.com/events/",
+   "/events/",
+   "/gather/meetings-events/",
+   "/events/holiday-cocktails-at-hot-tin-roof/",
+   "/events/spaterre-holiday-sanctuary/",
+   "/events/sunset-sails/",
+   "/events/live-at-sunset-pier-meghan-barter/",
+   "/events/live-at-sunset-pier-sunset-blues-andy-westcott/",
+   "/events/live-at-sunset-pier-meghan-barter-christmas-carols/"
+  ],
+  "file": "probe-out/010_oceankey.com.html"
+ },
+ {
+  "url": "https://www.oceankey.com/events/",
+  "status": 200,
+  "finalUrl": "https://www.oceankey.com/events/",
+  "type": "text/html; charset=utf-8",
+  "bytes": 1195708,
+  "title": "Key West Events Calendar | Ocean Key Resort &amp; Spa",
+  "botCheck": "captcha",
+  "links": [
+   "https://www.oceankey.com/events/",
+   "/events/",
+   "/gather/meetings-events/",
+   "/events/holiday-cocktails-at-hot-tin-roof/",
+   "/events/spaterre-holiday-sanctuary/",
+   "/events/sunset-sails/",
+   "/events/live-at-sunset-pier-meghan-barter/",
+   "/events/live-at-sunset-pier-sunset-blues-andy-westcott/",
+   "/events/live-at-sunset-pier-meghan-barter-christmas-carols/"
+  ],
+  "file": "probe-out/011_oceankey.com.html"
+ },
+ {
+  "url": "https://www.oceankey.com/gather/meetings-events/",
+  "status": 200,
+  "finalUrl": "https://www.oceankey.com/gather/meetings-events/",
+  "type": "text/html; charset=utf-8",
+  "bytes": 358033,
+  "title": "Key West Meeting Space | Ocean Key Resort &amp; Spa",
+  "botCheck": "captcha",
+  "links": [
+   "https://www.oceankey.com/gather/meetings-events/",
+   "/events/",
+   "/gather/meetings-events/"
+  ],
+  "file": "probe-out/012_oceankey.com.html"
+ },
+ {
+  "url": "https://www.oceankey.com/events/holiday-cocktails-at-hot-tin-roof/",
+  "status": 200,
+  "finalUrl": "https://www.oceankey.com/events/holiday-cocktails-at-hot-tin-roof/",
+  "type": "text/html; charset=utf-8",
+  "bytes": 382943,
+  "title": "Holiday Cocktails at Hot Tin Roof | Ocean Key Resort &amp; Spa",
+  "botCheck": "captcha",
+  "links": [
+   "https://www.oceankey.com/events/holiday-cocktails-at-hot-tin-roof/",
+   "/events/",
+   "/gather/meetings-events/",
+   "/events/live-at-sunset-pier-sunset-blues-andy-westcott/",
+   "/events/live-at-sunset-pier-meghan-barter-christmas-carols/",
+   "/events/lighted-boat-parade/",
+   "/events/spaterre-holiday-sanctuary/",
+   "/events/world-class-fishing/",
+   "/events/sunday-brunch/",
+   "/events/live-at-sunset-pier-mike-stack-dlew-3/",
+   "/events/live-at-sunset-pier-jerico-rockability-quartet-3/",
+   "/events/live-at-sunset-pier-rolando-rojas/",
+   "/events/live-at-sunset-pier-the-4-amigos/"
+  ],
+  "file": "probe-out/013_oceankey.com.html"
  }
 ]
