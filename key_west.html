@@ -460,6 +460,10 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 .kwl-launch button.ghost{background:transparent;color:#fff8ea;border:1px solid rgba(255,255,255,.35)}
 .kwl-launch .kwl-dim{flex-basis:100%}
 .kwl-hh li.hh-row{cursor:pointer}
+.kwl-stop.muststop{border-color:#7cff6b;box-shadow:0 0 24px rgba(124,255,107,.35)}
+.kwl-must{color:#1d6b12}
+.kwl-went,.kwl-undo{margin:8px 8px 0 0;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px;border:2px solid #1d6b12;background:#eaffe5;color:#1d6b12;cursor:pointer}
+.kwl-undo{padding:2px 8px;margin:0 0 0 4px;font-size:12px}
 .kwl-stop.hhstop{border-color:#30e8ff;background:rgba(232,252,255,.97)}
 .kwl-hhtag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:1000;background:#ffd166;color:#1b0d25;white-space:nowrap}
 .kwl-fine{font-size:12px;font-weight:700;color:rgba(255,248,234,.6);margin:12px 0 0}
@@ -1407,6 +1411,17 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
   // "Out the door" times, per date, saved on this phone only.
   try { state.launch = JSON.parse(localStorage.getItem('kwLaunch') || '{}') || {}; } catch (e) { state.launch = {}; }
   function saveLaunch() { try { localStorage.setItem('kwLaunch', JSON.stringify(state.launch)); } catch (e) {} }
+  // Places Brian wants to hit this trip. Each one rides in The Move every day until someone taps "We went".
+  // key = venue name as the lineup data spells it; opens = earliest minute worth sending anyone there.
+  var MUST_HIT = [
+    { id: 'tuna', name: "Smokin' Tuna Saloon", key: "Smokin' Tuna Saloon", addr: '4 Charles St, off Duval', opens: 15 * 60,
+      note: 'On your list: overdue, twice in dozens of trips. Happy hour 3 to 6.' },
+    { id: 'misfit', name: 'Misfit', key: 'Misfit', addr: '504 Angela St, half a block off Duval', opens: 14 * 60,
+      note: 'On your list: new this fall. Cocktails and light bites, no music posted, so it\'s a drink stop between bands.' }
+  ];
+  var mustDone = {};
+  try { mustDone = JSON.parse(localStorage.getItem('kwMustDone') || '{}') || {}; } catch (e) { mustDone = {}; }
+  function saveMustDone() { try { localStorage.setItem('kwMustDone', JSON.stringify(mustDone)); } catch (e) {} }
   var DEFAULT_LAUNCH = 11 * 60; // the crew's usual launch when nobody has said otherwise
   // Minute the plan starts from: the time you said you left, else now (today) or late morning (other days).
   function startMins(day, now) {
@@ -1592,12 +1607,39 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     return best;
   }
 
+  // Every must-hit not checked off gets a stop: a set already in the crawl, else its best set that fits,
+  // else a drink stop at the first open slot (75+ minutes from every other stop, before 10 PM).
+  function addMustHits(day, picks, start, hm) {
+    picks = picks.map(function (p) { return Object.create(p); }); // never tag the shared lineup data
+    var clear = function (t) { return picks.every(function (p) { return Math.abs(mins(p.time) - t) >= 75; }); };
+    MUST_HIT.forEach(function (m) {
+      if (mustDone[m.id]) return;
+      var k = vkey(m.key);
+      var have = picks.filter(function (p) { return vkey(p.venue) === k; })[0];
+      if (have) { have.must = m; return; }
+      var sets = eventsFor(day).filter(function (e) {
+        var t = mins(e.time);
+        return vkey(e.venue) === k && isBand(e) && !e.timeTBA && t >= Math.max(start, m.opens) && t <= 22 * 60 && clear(t);
+      }).sort(function (a, b) { return b.score - a.score || a.time.localeCompare(b.time); });
+      if (sets.length) { var e = Object.create(sets[0]); e.must = m; picks.push(e); return; }
+      for (var t = Math.ceil(Math.max(start, m.opens) / 15) * 15; t <= 22 * 60; t += 15) {
+        if (clear(t)) { picks.push({ must: m, free: true, time: hm(t), venue: m.name, date: day }); return; }
+      }
+    });
+    return picks.sort(function (a, b) { return a.time.localeCompare(b.time); });
+  }
+  function mustBits(m) {
+    return '<div class="kwl-why kwl-must">\uD83C\uDFAF ' + esc(m.note) + '</div>' +
+      '<button type="button" class="kwl-went" data-must="' + m.id + '">We went \u2713</button>';
+  }
+
   function renderCrawl(now) {
     var picks = state.day ? crawl(state.day, now) : [];
     var el = $('kwlCrawl');
     var start = state.day ? startMins(state.day, now) : 0;
-    var hs = state.day && hhList().length ? hhStop(state.day, picks, start) : null;
     function hm(m) { return (m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
+    if (state.day) picks = addMustHits(state.day, picks, start, hm);
+    var hs = state.day && hhList().length ? hhStop(state.day, picks, start) : null;
     if (hs) picks = picks.concat([{ hh: hs, time: hm(hs.at) }]).sort(function (a, b) { return a.time.localeCompare(b.time); });
     if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">Nothing left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>'; return; }
     el.innerHTML = '<h3>' + (state.day === now.date ? "Tonight's Move" : 'The Move: ' + esc(longDay(state.day))) + '</h3>' +
@@ -1611,12 +1653,26 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
             '<div class="kwl-why">' + esc(span(w)) + (v.deal ? ' \u2022 ' + esc(v.deal.length > 90 ? v.deal.slice(0, 87).replace(/\s+\S*$/, '') + '...' : v.deal) : '') + '</div>' +
             '<a href="' + menuUrl(v) + '" target="_blank" rel="noopener">Menu &rarr;</a> &nbsp; <a href="' + maps(v.name) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
         }
-        return '<div class="kwl-stop' + (isFav(e) ? ' fav' : '') + '"><div class="kwl-num">' + (i + 1) + '</div><div>' +
+        if (e.free) {
+          return '<div class="kwl-stop muststop"><div class="kwl-num">' + (i + 1) + '</div><div>' +
+            '<div class="kwl-when">' + esc(clock(e.time)) + ' \u2022 ' + esc(e.must.name) + '</div>' +
+            '<b>\uD83C\uDFAF Drink stop</b><div class="kwl-why">' + esc(e.must.addr) + '</div>' + mustBits(e.must) +
+            '<a href="' + maps(e.must.name + ', ' + e.must.addr.split(',')[0]) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
+        }
+        return '<div class="kwl-stop' + (isFav(e) ? ' fav' : '') + (e.must ? ' muststop' : '') + '"><div class="kwl-num">' + (i + 1) + '</div><div>' +
           '<div class="kwl-when">' + esc(e.timeLabel) + ' • ' + esc(e.venue) + '</div>' +
           '<b>' + badge(e) + esc(e.act) + (hhAt(e.venue, e.date, mins(e.time)) ? ' <span class="kwl-hhtag">' + esc(hhAt(e.venue, e.date, mins(e.time))) + '</span>' : '') + '</b>' + (e.note ? '<div class="kwl-why">' + esc(e.note) + '</div>' : '') +
           (e.why && e.why.length ? '<div class="kwl-why">' + esc(e.why.join(' • ')) + '</div>' : '') +
+          (e.must ? mustBits(e.must) : '') +
           '<a href="' + maps(e.venue) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
-      }).join('');
+      }).join('') + mustFooter();
+  }
+  function mustFooter() {
+    var done = MUST_HIT.filter(function (m) { return mustDone[m.id]; });
+    if (!done.length) return '';
+    return '<p class="kwl-fine">Checked off: ' + done.map(function (m) {
+      return esc(m.name) + ' <button type="button" class="ghost kwl-undo" data-must="' + m.id + '">undo</button>';
+    }).join(', ') + '</p>';
   }
 
   function radarRow(r, icon, extra) {
@@ -1677,6 +1733,8 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     if (ev.target.id === 'kwlMore') { state.showAll = true; render(); }
     if (ev.target.id === 'kwlHHMore') { state.showAllHH = true; render(); return; }
     if (ev.target.id === 'kwlLaunchNow') { var n = kwNow(); state.launch[n.date] = (n.mins < 600 ? '0' : '') + Math.floor(n.mins / 60) + ':' + (n.mins % 60 < 10 ? '0' : '') + n.mins % 60; saveLaunch(); render(); return; }
+    var went = ev.target.closest('.kwl-went, .kwl-undo');
+    if (went) { var id = went.getAttribute('data-must'); if (went.classList.contains('kwl-undo')) delete mustDone[id]; else mustDone[id] = true; saveMustDone(); render(); return; }
     if (ev.target.id === 'kwlLaunchClear') { delete state.launch[state.day]; saveLaunch(); render(); return; }
     var row = ev.target.closest('.hh-row');
     if (row && !ev.target.closest('a')) { var k = row.getAttribute('data-hh'); state.openHH[k] = !state.openHH[k]; render(); }
