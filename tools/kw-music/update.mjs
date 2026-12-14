@@ -60,7 +60,7 @@ const CALENDAR_FEEDS = [
 const VENUES = [
   { match: /green\s*parrot/i, weight: 40, why: 'Green Parrot: your top venue' },
   { match: /smokin'?g?\s*tuna/i, weight: 35, why: "Smokin' Tuna: you're overdue" },
-  { match: /schooner/i, weight: 35, why: "Schooner Wharf: Raven's home stage" },
+  { match: /schooner/i, weight: 35, why: "Schooner Wharf: your NYE bar, on the water" },
   { match: /rick'?s/i, weight: 20, why: "Rick's: Joe the Show's home turf" },
   { match: /irish\s*kevin/i, weight: 20, why: "Irish Kevin's: a regular stop" },
   { match: /hog'?s\s*breath/i, weight: 15, why: "Hog's Breath: two blocks from the Galleon" },
@@ -296,7 +296,7 @@ async function cliffCody(today) {
 
 // 10. Hand-entered lineups (from Brian's screenshots of Facebook / Instagram schedules).
 // Lives in data/kw-music-manual.json: { "events": [ { "date": "2026-12-31", "time": "19:00",
-// "act": "Raven Cooper", "venue": "Schooner Wharf Bar & Grill", "from": "Schooner FB, Dec 20" } ] }
+// "act": "Joe the Show", "venue": "Schooner Wharf Bar & Grill", "from": "Schooner FB, Dec 20" } ] }
 async function manualEntries(today) {
   let doc;
   try { doc = JSON.parse(await readFile('data/kw-music-manual.json', 'utf8')); } catch { return []; }
