@@ -1425,7 +1425,9 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     { id: 'chartroom', name: 'Chart Room Bar', key: 'Chart Room Bar', addr: 'Pier House, 1 Duval St (tiny brown doors inside the resort)', opens: 17 * 60, closes: 23 * 60,
       note: "On your list: Jimmy's bar. Where Buffett started in '71. No signs, no blender drinks, free hot dogs and popcorn. Opens at 5." },
     { id: 'misfit', name: 'Misfit', key: 'Misfit', addr: '504 Angela St, half a block off Duval', opens: 14 * 60,
-      note: 'On your list: new this fall. Cocktails and light bites, no music posted, so it\'s a drink stop between bands.' }
+      note: 'On your list: new this fall. Cocktails and light bites, no music posted, so it\'s a drink stop between bands.' },
+    { id: 'pierogi', name: 'Pierogi Polish Market', key: 'Pierogi Polish Market', addr: '1008 White St, between Truman and Virginia', opens: 11 * 60, closes: 18 * 60, snack: true, closedDays: [0],
+      note: "On Dee's list forever: a pierogi or two each, eaten at the outdoor counter. Closes about 7 weekdays, 6 Saturday, closed Sunday, so it's an afternoon snack, not a drunk one. Not fast. Call (305) 292-0464 first, especially New Year's Day." }
   ];
   var mustDone = {};
   try { mustDone = JSON.parse(localStorage.getItem('kwMustDone') || '{}') || {}; } catch (e) { mustDone = {}; }
@@ -1646,13 +1648,14 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     picks = picks.map(function (p) { return Object.create(p); }); // never tag the shared lineup data
     missed.length = 0;
     var clear = function (t) { return picks.every(function (p) { return Math.abs(mins(p.time) - t) >= 75; }); };
+    var wd = new Date(day + 'T12:00:00').getDay();
     MUST_HIT.forEach(function (m) {
-      if (mustDone[m.id]) return;
+      if (mustDone[m.id] || (m.closedDays && m.closedDays.indexOf(wd) !== -1)) return;
       var k = vkey(m.key);
       var have = picks.filter(function (p) { return vkey(p.venue) === k; })[0];
       if (have) { have.must = m; return; }
       var last = m.closes || 22 * 60;
-      var sets = m.meal ? [] : eventsFor(day).filter(function (e) {
+      var sets = (m.meal || m.snack) ? [] : eventsFor(day).filter(function (e) {
         var t = mins(e.time);
         return vkey(e.venue) === k && isBand(e) && !e.timeTBA && t >= Math.max(start, m.opens) && t <= last && clear(t);
       }).sort(function (a, b) { return b.score - a.score || a.time.localeCompare(b.time); });
@@ -1693,7 +1696,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
         if (e.free) {
           return '<div class="kwl-stop muststop"><div class="kwl-num">' + (i + 1) + '</div><div>' +
             '<div class="kwl-when">' + esc(clock(e.time)) + ' \u2022 ' + esc(e.must.name) + '</div>' +
-            '<b>\uD83C\uDFAF ' + (e.must.meal ? 'Breakfast' : 'Drink stop') + '</b><div class="kwl-why">' + esc(e.must.addr) + '</div>' + mustBits(e.must) +
+            '<b>\uD83C\uDFAF ' + (e.must.meal ? 'Breakfast' : e.must.snack ? 'Snack stop' : 'Drink stop') + '</b><div class="kwl-why">' + esc(e.must.addr) + '</div>' + mustBits(e.must) +
             '<a href="' + maps(e.must.key + ', ' + e.must.addr.split(',')[0]) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
         }
         return '<div class="kwl-stop' + (isFav(e) ? ' fav' : '') + (e.must ? ' muststop' : '') + '"><div class="kwl-num">' + (i + 1) + '</div><div>' +
