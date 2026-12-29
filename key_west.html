@@ -462,6 +462,8 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 .kwl-hh li.hh-row{cursor:pointer}
 .kwl-stop.muststop{border-color:#7cff6b;box-shadow:0 0 24px rgba(124,255,107,.35)}
 .kwl-must{color:#1d6b12}
+.kwl-planb{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);border-left:3px solid #8ecae6}
+.kwl-quest{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,209,102,.10);border-left:3px solid #ffd166}
 .kwl-went,.kwl-undo{margin:8px 8px 0 0;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px;border:2px solid #1d6b12;background:#eaffe5;color:#1d6b12;cursor:pointer}
 .kwl-undo{padding:2px 8px;margin:0 0 0 4px;font-size:12px}
 .kwl-stop.hhstop{border-color:#30e8ff;background:rgba(232,252,255,.97)}
@@ -1465,9 +1467,34 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
   function isIsland(e) { return (e.tags || []).indexOf('island') !== -1; }
   function badge(e) { return isFav(e) ? '\u2B50 ' : (isIsland(e) ? '\uD83C\uDFC6 ' : ''); }
 
-  // Crawl: up to 3 stops, highest-scoring sets first, different venues and performers, spaced at least 90 minutes apart.
+  // The crew's usual loop. The Move skips these so every day goes somewhere new; the best set at one of them
+  // shows up underneath as Plan B in case the new spots aren't the vibe.
+  var REGULARS = /schooner|boat ?house|waterfront brew|sloppy joe|\brick'?s\b|durty harry|hog'?s ?breath|captain tony|irish kevin/i;
+  function isRegular(venue) { return REGULARS.test(String(venue || '')); }
+  // One short thing a day that isn't a bar crawl (an hour or two). Rotates by date. Check hours before going.
+  var SIDE_QUESTS = [
+    { name: 'The Retro Room', addr: '126 Simonton St', note: "Second arcade on the island: Pac-Man, Galaga, Mortal Kombat, pinball, mostly free, plus a wall of board games. Waterfront Brewery's arcade, upgraded." },
+    { name: 'Fort Zachary Taylor State Park', addr: '601 Howard England Way', note: 'Civil War fort plus the best beach on the island. Go late afternoon and stay for sunset away from the Mallory crowd.' },
+    { name: 'Dive Bar Shirt Club', addr: 'Key West', note: 'Pinball dive with four newer Stern machines. Bring quarters and a grudge.' },
+    { name: 'Key West Cemetery', addr: '701 Passover Ln', note: 'Dates to 1847 and is famously quirky; the headstones are half the island\u2019s sense of humor. An hour, max.' },
+    { name: "Nancy Forrester's Secret Garden", addr: '518 Elizabeth St', note: 'Hidden garden full of rescued parrots that talk back. Short, weird, very Key West.' },
+    { name: 'West Martello Tower (Key West Garden Club)', addr: '1100 Atlantic Blvd', note: 'Civil War brick fort turned garden on Higgs Beach. Free-ish, quiet, 45 minutes.' },
+    { name: 'Hemingway House', addr: '907 Whitehead St', note: 'Where it all started. Go say hi to the six-toed cats and stand where you said I do.' },
+    { name: 'Eco-Discovery Center', addr: '35 East Quay Rd', note: 'Free reef and Keys ecology center at Truman Waterfront. Air conditioning and a living reef tank.' }
+  ];
+  function sideQuest(day) { var n = Math.round(new Date(day + 'T12:00:00').getTime() / 864e5); return SIDE_QUESTS[((n % SIDE_QUESTS.length) + SIDE_QUESTS.length) % SIDE_QUESTS.length]; }
+  // Plan B: the best set at a regular from when you head out, for when the new spots aren't working.
+  // Plan B lands when the new spots are underway: nothing earlier than the Move's first stop.
+  function planB(day, now, firstStop) {
+    var floor = Math.max(startMins(day, now), firstStop || 0);
+    var c = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && isRegular(e.venue) && mins(e.time) + SET_LENGTH_MIN > floor; });
+    var later = c.filter(function (e) { return mins(e.time) >= floor; });
+    return (later.length ? later : c).sort(function (a, b) { return b.score - a.score || a.time.localeCompare(b.time); })[0] || null;
+  }
+
+  // Crawl: up to 3 stops at bars outside the usual loop, highest-scoring sets first, different venues and performers, spaced at least 90 minutes apart.
   function crawl(day, now) {
-    var list = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA; }); // never route the crew to a show with no posted time
+    var list = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && !isRegular(e.venue); }); // never route the crew to a show with no posted time, or to the same old bars
     var start = startMins(day, now); // when you actually get out of the room
     list = list.filter(function (e) { return mins(e.time) + SET_LENGTH_MIN > start && mins(e.time) >= start - 60; });
     var picks = [];
@@ -1651,7 +1678,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     if (state.day) picks = addMustHits(state.day, picks, start, hm);
     var hs = state.day && hhList().length ? hhStop(state.day, picks, start) : null;
     if (hs) picks = picks.concat([{ hh: hs, time: hm(hs.at) }]).sort(function (a, b) { return a.time.localeCompare(b.time); });
-    if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">Nothing left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>'; return; }
+    if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">No new spots with music left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>' + (state.day ? planBNote(now) + questNote() : ''); return; }
     el.innerHTML = '<h3>' + (state.day === now.date ? "Tonight's Move" : 'The Move: ' + esc(longDay(state.day))) + '</h3>' +
       (state.launch[state.day] ? '<p class="kwl-fine" style="margin:0 0 4px">Built from when you left: ' + esc(clock(state.launch[state.day])) + '.</p>' : '') +
       picks.map(function (e, i) {
@@ -1675,7 +1702,18 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
           (e.why && e.why.length ? '<div class="kwl-why">' + esc(e.why.join(' • ')) + '</div>' : '') +
           (e.must ? mustBits(e.must) : '') +
           '<a href="' + maps(e.venue) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
-      }).join('') + missedNote() + mustFooter();
+      }).join('') + planBNote(now, picks[0] && mins(picks[0].time)) + questNote() + missedNote() + mustFooter();
+  }
+  function planBNote(now, firstStop) {
+    var b = planB(state.day, now, firstStop);
+    if (!b) return '';
+    return '<div class="kwl-why kwl-planb">\uD83D\uDEDF <b>Plan B, not feeling it?</b> ' + badge(b) + esc(b.act) + ' at ' + esc(b.venue) + ', ' + esc(b.timeLabel) +
+      '. <a href="' + maps(b.venue) + '" target="_blank" rel="noopener">Map it &rarr;</a></div>';
+  }
+  function questNote() {
+    var q = sideQuest(state.day);
+    return '<div class="kwl-why kwl-quest">\uD83E\uDDED <b>Side quest:</b> ' + esc(q.name) + ' (' + esc(q.addr) + '). ' + esc(q.note) +
+      ' <a href="' + maps(q.name + ', ' + q.addr) + '" target="_blank" rel="noopener">Map it &rarr;</a></div>';
   }
   function missedNote() {
     return missed.map(function (m) {
