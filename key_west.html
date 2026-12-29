@@ -1512,7 +1512,9 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     var start = startMins(day, now); // when you actually get out of the room
     list = list.filter(function (e) { return mins(e.time) + SET_LENGTH_MIN > start && mins(e.time) >= start - 60; });
     var picks = [];
-    var sorted = list.slice().sort(function (a, b) { return b.score - a.score || a.time.localeCompare(b.time); });
+    // Happy hours are a trip priority: a set that lands in one ranks higher.
+    function hhBonus(e) { return hhList().length && hhAt(e.venue, e.date, mins(e.time)) ? HH_SET_BONUS : 0; }
+    var sorted = list.slice().sort(function (a, b) { return (b.score + hhBonus(b)) - (a.score + hhBonus(a)) || a.time.localeCompare(b.time); });
     // Best sets first; add one only if it's a new venue and at least CRAWL_GAP_MIN from every other stop.
     for (var i = 0; i < sorted.length && picks.length < 3; i++) {
       var e = sorted[i];
@@ -1634,25 +1636,33 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
       (set ? '<button type="button" class="ghost" id="kwlLaunchClear">Clear</button>' : '') +
       '<span class="kwl-dim">' + esc(help) + '</span>';
   }
-  // One happy-hour stop slotted into The Move, if none of the music stops already lands in a happy hour.
-  function hhStop(day, picks, start) {
-    if (picks.some(function (p) { return hhAt(p.venue, day, mins(p.time)); })) return null;
-    var taken = picks.map(function (p) { return vkey(p.venue); });
-    var best = null;
-    hhFor(day).forEach(function (x) {
-      var s = Math.max(mins(x.w.start), Math.ceil(start / 15) * 15);
-      if (mins(x.w.end) <= 15 * 60 || mins(x.w.end) - s < 45 || s > 22 * 60 || taken.indexOf(vkey(x.v.venue || x.v.name)) !== -1) return;
-      var clash = picks.some(function (p) { return Math.abs(mins(p.time) - s) < 75; });
-      if (clash) {
-        // slide later inside the window until it clears the music stops
-        for (var t = s + 15; t + 45 <= mins(x.w.end); t += 15) { if (picks.every(function (p) { return Math.abs(mins(p.time) - t) >= 75; })) { s = t; clash = false; break; } }
-      }
-      if (clash) return;
-      var score = (x.v.star ? 100 : 0) - (s - start) / 10;
-      if (!best || score > best.score) best = { x: x, at: s, score: score };
-    });
-    return best;
+  // Happy hours are a trip priority: the Move holds up to HH_PER_DAY of them, counting music stops that already
+  // land in one. Extra stops go to bars outside the usual loop, half-off deals first, 75+ minutes from other stops.
+  var HH_PER_DAY = 2, HH_SET_BONUS = 40;
+  function hhStops(day, picks, start) {
+    var out = [];
+    var have = picks.filter(function (p) { return hhAt(p.venue, day, mins(p.time)); }).length;
+    for (var n = have; n < HH_PER_DAY; n++) {
+      var all = picks.concat(out.map(function (h) { return { venue: h.x.v.venue || h.x.v.name, time: hmOf(h.at) }; }));
+      var taken = all.map(function (p) { return vkey(p.venue); });
+      var best = null;
+      hhFor(day).forEach(function (x) {
+        var name = x.v.venue || x.v.name;
+        var s = Math.max(mins(x.w.start), Math.ceil(start / 15) * 15);
+        if (mins(x.w.end) <= 15 * 60 || mins(x.w.end) - s < 45 || s > 19 * 60 || taken.indexOf(vkey(name)) !== -1 || isRegular(name)) return; // classic afternoon happy hours only
+        var clear = function (t) { return all.every(function (p) { return Math.abs(mins(p.time) - t) >= 75; }); };
+        while (!clear(s) && s + 15 + 45 <= mins(x.w.end) && s + 15 <= 19 * 60) s += 15; // slide later inside the window until it clears
+        if (!clear(s)) return;
+        var deal = String(x.v.deal || '');
+        var score = (x.v.star ? 100 : 0) + (/half|50%|2[- ]for[- ]1|bogo/i.test(deal) ? 30 : 0) - (s - start) / 10;
+        if (!best || score > best.score) best = { x: x, at: s, score: score };
+      });
+      if (!best) break;
+      out.push(best);
+    }
+    return out;
   }
+  function hmOf(m) { return (m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
 
   // Every must-hit not checked off gets a stop: a set already in the crawl, else its best set that fits,
   // else a drink stop at the first open slot (75+ minutes from every other stop, before 10 PM).
@@ -1691,8 +1701,8 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     var start = state.day ? startMins(state.day, now) : 0;
     function hm(m) { return (m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + m % 60; }
     if (state.day) picks = addMustHits(state.day, picks, start, hm);
-    var hs = state.day && hhList().length ? hhStop(state.day, picks, start) : null;
-    if (hs) picks = picks.concat([{ hh: hs, time: hm(hs.at) }]).sort(function (a, b) { return a.time.localeCompare(b.time); });
+    var hss = state.day && hhList().length ? hhStops(state.day, picks, start) : [];
+    if (hss.length) picks = picks.concat(hss.map(function (h) { return { hh: h, time: hm(h.at) }; })).sort(function (a, b) { return a.time.localeCompare(b.time); });
     if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">No new spots with music left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>' + (state.day ? headsUpNote() + planBNote(now) + questNote() : ''); return; }
     el.innerHTML = '<h3>' + (state.day === now.date ? "Tonight's Move" : 'The Move: ' + esc(longDay(state.day))) + '</h3>' +
       (state.launch[state.day] ? '<p class="kwl-fine" style="margin:0 0 4px">Built from when you left: ' + esc(clock(state.launch[state.day])) + '.</p>' : '') +
