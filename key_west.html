@@ -463,6 +463,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
 .kwl-stop.muststop{border-color:#7cff6b;box-shadow:0 0 24px rgba(124,255,107,.35)}
 .kwl-must{color:#1d6b12}
 .kwl-planb{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);border-left:3px solid #8ecae6}
+.kwl-headsup{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,120,90,.12);border-left:3px solid #ff9f7a}
 .kwl-quest{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,209,102,.10);border-left:3px solid #ffd166}
 .kwl-went,.kwl-undo{margin:8px 8px 0 0;font:inherit;font-weight:900;font-size:13px;border-radius:999px;padding:6px 12px;border:2px solid #1d6b12;background:#eaffe5;color:#1d6b12;cursor:pointer}
 .kwl-undo{padding:2px 8px;margin:0 0 0 4px;font-size:12px}
@@ -1473,6 +1474,17 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
   // shows up underneath as Plan B in case the new spots aren't the vibe.
   var REGULARS = /schooner|boat ?house|waterfront brew|sloppy joe|\brick'?s\b|durty harry|hog'?s ?breath|captain tony|irish kevin/i;
   function isRegular(venue) { return REGULARS.test(String(venue || '')); }
+  // Heads-up: recurring things at a venue the crew wants to steer around. The Move never routes a stop into
+  // the window, and a warning line shows on those days. days: 0=Sun..6=Sat; from/to in minutes.
+  var HEADS_UP = [
+    { venue: /mary ellen/i, days: [4], from: 18 * 60, to: 21 * 60 + 30,
+      note: "Mary Ellen's: vibrator race night, Thursdays 6 to 9:30 PM. Steer clear until after 9:30; the grilled cheese is safe after that." }
+  ];
+  function headsUpFor(day) { var wd = new Date(day + 'T12:00:00').getDay(); return HEADS_UP.filter(function (h) { return h.days.indexOf(wd) !== -1; }); }
+  function avoided(e) {
+    var t = mins(e.time);
+    return headsUpFor(e.date).some(function (h) { return h.venue.test(e.venue) && t + SET_LENGTH_MIN > h.from && t < h.to; });
+  }
   // One short thing a day that isn't a bar crawl (an hour or two). Rotates by date. Check hours before going.
   var SIDE_QUESTS = [
     { name: 'The Retro Room', addr: '126 Simonton St', note: "Second arcade on the island: Pac-Man, Galaga, Mortal Kombat, pinball, mostly free, plus a wall of board games. Waterfront Brewery's arcade, upgraded." },
@@ -1489,14 +1501,14 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
   // Plan B lands when the new spots are underway: nothing earlier than the Move's first stop.
   function planB(day, now, firstStop) {
     var floor = Math.max(startMins(day, now), firstStop || 0);
-    var c = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && isRegular(e.venue) && mins(e.time) + SET_LENGTH_MIN > floor; });
+    var c = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && isRegular(e.venue) && !avoided(e) && mins(e.time) + SET_LENGTH_MIN > floor; });
     var later = c.filter(function (e) { return mins(e.time) >= floor; });
     return (later.length ? later : c).sort(function (a, b) { return b.score - a.score || a.time.localeCompare(b.time); })[0] || null;
   }
 
   // Crawl: up to 3 stops at bars outside the usual loop, highest-scoring sets first, different venues and performers, spaced at least 90 minutes apart.
   function crawl(day, now) {
-    var list = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && !isRegular(e.venue); }); // never route the crew to a show with no posted time, or to the same old bars
+    var list = eventsFor(day).filter(function (e) { return isBand(e) && !e.timeTBA && !isRegular(e.venue) && !avoided(e); }); // never route the crew to a show with no posted time, or to the same old bars
     var start = startMins(day, now); // when you actually get out of the room
     list = list.filter(function (e) { return mins(e.time) + SET_LENGTH_MIN > start && mins(e.time) >= start - 60; });
     var picks = [];
@@ -1681,7 +1693,7 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
     if (state.day) picks = addMustHits(state.day, picks, start, hm);
     var hs = state.day && hhList().length ? hhStop(state.day, picks, start) : null;
     if (hs) picks = picks.concat([{ hh: hs, time: hm(hs.at) }]).sort(function (a, b) { return a.time.localeCompare(b.time); });
-    if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">No new spots with music left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>' + (state.day ? planBNote(now) + questNote() : ''); return; }
+    if (!picks.length) { el.innerHTML = '<h3>The Move</h3><p class="kwl-fine">No new spots with music left on the posted calendars for this day. Try the next day, or just go to the Green Parrot.</p>' + (state.day ? headsUpNote() + planBNote(now) + questNote() : ''); return; }
     el.innerHTML = '<h3>' + (state.day === now.date ? "Tonight's Move" : 'The Move: ' + esc(longDay(state.day))) + '</h3>' +
       (state.launch[state.day] ? '<p class="kwl-fine" style="margin:0 0 4px">Built from when you left: ' + esc(clock(state.launch[state.day])) + '.</p>' : '') +
       picks.map(function (e, i) {
@@ -1705,7 +1717,10 @@ button.card:focus-visible{outline:4px solid rgba(255,209,102,.85);outline-offset
           (e.why && e.why.length ? '<div class="kwl-why">' + esc(e.why.join(' • ')) + '</div>' : '') +
           (e.must ? mustBits(e.must) : '') +
           '<a href="' + maps(e.venue) + '" target="_blank" rel="noopener">Map it &rarr;</a></div></div>';
-      }).join('') + planBNote(now, picks[0] && mins(picks[0].time)) + questNote() + missedNote() + mustFooter();
+      }).join('') + headsUpNote() + planBNote(now, picks[0] && mins(picks[0].time)) + questNote() + missedNote() + mustFooter();
+  }
+  function headsUpNote() {
+    return headsUpFor(state.day).map(function (h) { return '<div class="kwl-why kwl-headsup">\u26A0\uFE0F <b>Heads up:</b> ' + esc(h.note) + '</div>'; }).join('');
   }
   function planBNote(now, firstStop) {
     var b = planB(state.day, now, firstStop);
