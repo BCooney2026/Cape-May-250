@@ -39,7 +39,8 @@ const FAVORITES = [
 ];
 const ISLAND_TOP = [
   { name: 'The Durtbags', match: /durtbag/i, why: "Bubbas Best Local Band finalist; forum favorite at Durty Harry's" },
-  { name: 'Cliff Cody', match: /cliff\s*cody/i, why: 'Iggy Entertainer, Songwriter and Country Act of the Year' },
+  // Brian saw him years ago and was not a fan, so he stays on the Radar as a running joke and gets no boost in the Move.
+  { name: 'Cliff Cody', match: /cliff\s*cody/i, joke: true, why: "Everyone else's favorite (Iggy Entertainer of the Year). Our verdict 5 years ago: hard pass. Rematch pending, at your own risk." },
   { name: 'Nick Norman', match: /nick\s*norman/i, why: 'Former Bubbas Best Local Musician; one of the island\'s strongest draws' },
 ];
 const CHASE = [
@@ -603,6 +604,7 @@ function score(ev) {
   const chase = CHASE.find(f => f.match.test(ev.act));
   const venue = VENUES.find(v => v.match.test(ev.venue));
   if (fav) { s += 100; why.push(`Favorite: ${fav.name}`); tags.push('favorite'); }
+  else if (top && top.joke) { why.push(`${top.name}: the island loves him, the jury (you) does not`); }
   else if (top) { s += 90; why.push(`Island's most popular: ${top.name}`); tags.push('island'); }
   else if (chase) { s += 50; why.push(`One to chase: ${chase.name}`); tags.push('chase'); }
   if (venue) { s += venue.weight; why.push(venue.why); }
