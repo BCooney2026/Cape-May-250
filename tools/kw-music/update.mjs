@@ -36,6 +36,8 @@ const FAVORITES = [
   { name: 'Dave Mininberg', match: /mininberg/i },
   { name: 'John Bartus', match: /bartus/i, checked: '2026-12-27', status: "Plays Marathon, not Key West: Sparky's Landing every Thursday 6:30 PM (an hour up US-1)" },
   { name: 'Tony Baltimore', match: /tony\s*baltimore/i },
+  // Added Jan 1 2027 after Brian saw him at Schooner's on NYE (noon to 5). Confirmed on Key West calendars for Jan 2 to 30.
+  { name: 'Oren Polak', match: /oren\s*polak/i, checked: '2027-01-01' },
 ];
 const ISLAND_TOP = [
   { name: 'The Durtbags', match: /durtbag/i, why: "Bubbas Best Local Band finalist; forum favorite at Durty Harry's" },
